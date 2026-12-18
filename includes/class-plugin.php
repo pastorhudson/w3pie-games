@@ -7,6 +7,7 @@
 
 namespace W3PIE\Games;
 
+use W3PIE\Games\Callsign\Callsign;
 use W3PIE\Games\Crossword\Crossword;
 
 defined( 'ABSPATH' ) || exit;
@@ -34,6 +35,9 @@ final class Plugin {
 	/** @var Crossword */
 	private $crossword;
 
+	/** @var Callsign */
+	private $callsign;
+
 	/**
 	 * Shared instance.
 	 *
@@ -54,10 +58,12 @@ final class Plugin {
 		$this->bank      = new Question_Bank( W3PIE_GAMES_DIR . 'data/pools' );
 		$this->settings  = new Settings();
 		$this->crossword = new Crossword( $this->bank, $this->settings );
+		$this->callsign  = new Callsign( $this->settings );
 
 		add_action( 'init', array( $this, 'register_shared_assets' ), 5 );
 		$this->settings->hooks();
 		$this->crossword->hooks();
+		$this->callsign->hooks();
 		( new Updater( W3PIE_GAMES_FILE, W3PIE_GAMES_VERSION ) )->hooks();
 	}
 
@@ -74,6 +80,11 @@ final class Plugin {
 	/** @return Crossword */
 	public function crossword() {
 		return $this->crossword;
+	}
+
+	/** @return Callsign */
+	public function callsign() {
+		return $this->callsign;
 	}
 
 	/**

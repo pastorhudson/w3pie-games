@@ -149,3 +149,12 @@ function wp_remote_retrieve_header( $r, $h ) { return is_array( $r ) && isset( $
 function trailingslashit( $s ) { return rtrim( $s, '/\\' ) . '/'; }
 function untrailingslashit( $s ) { return rtrim( $s, '/\\' ); }
 function download_url( $url, $timeout = 300 ) { $GLOBALS['w3pie_test']['downloads'][] = $url; return '/tmp/w3pie-test-download.zip'; }
+function update_option( $k, $v ) { $GLOBALS['w3pie_test']['options'][ $k ] = $v; return true; }
+function wp_timezone_string() { return 'America/New_York'; }
+function rest_url( $path = '' ) { return 'https://example.test/wp-json/' . ltrim( $path, '/' ); }
+function get_post( $id ) {
+	$p = isset( $GLOBALS['w3pie_test']['posts'][ $id ] ) ? $GLOBALS['w3pie_test']['posts'][ $id ] : null;
+	return $p ? (object) array_merge( array( 'ID' => $id, 'post_content' => '', 'post_status' => 'publish' ), $p ) : null;
+}
+function wp_is_post_revision( $id ) { return false; }
+function wp_is_post_autosave( $id ) { return false; }
