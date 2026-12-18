@@ -444,7 +444,7 @@ class Crossword {
 	 * @param int   $post_id Post id.
 	 * @return array
 	 */
-	public function client_data( array $puzzle, $post_id ) {
+	public function client_data( array $puzzle, $post_id, ?\DateTimeImmutable $now = null ) {
 		$template = $this->settings->get( 'hamstudy_url_template' );
 		foreach ( $puzzle['entries'] as &$e ) {
 			$e['url'] = Question_Bank::explanation_url( $puzzle['pool']['hamstudyPool'], $e['questionId'], $template );
@@ -452,16 +452,41 @@ class Crossword {
 		unset( $e );
 		$puzzle['postId']     = (int) $post_id;
 		$puzzle['storageKey'] = 'crossword:' . (int) $post_id . ':' . $puzzle['key'];
+		$puzzle['revealIn']   = self::reveal_wait( $puzzle, $now ? $now : $this->now() );
 		return $puzzle;
+	}
+
+	/**
+	 * Seconds until the puzzle's week is over and its answers may be revealed.
+	 *
+	 * Reveal word and Reveal puzzle only show on past weeks' puzzles. A week
+	 * ends at midnight on Monday morning in the site's time zone. 0 means the
+	 * week is over.
+	 *
+	 * @param array              $puzzle Stored puzzle.
+	 * @param \DateTimeImmutable $now    Current time in the site's time zone.
+	 * @return int
+	 */
+	public static function reveal_wait( array $puzzle, \DateTimeImmutable $now ) {
+		if ( empty( $puzzle['weekStart'] ) ) {
+			return 0;
+		}
+		$day = \DateTimeImmutable::createFromFormat( '!Y-m-d', $puzzle['weekStart'], $now->getTimezone() );
+		if ( ! $day ) {
+			return 0;
+		}
+		$ends = Schedule::week_start( $day )->modify( '+7 days' );
+		return max( 0, $ends->getTimestamp() - $now->getTimestamp() );
 	}
 
 	/**
 	 * Puzzle markup.
 	 *
-	 * @param int $requested Puzzle id, or 0 for the current or newest one.
+	 * @param int                     $requested Puzzle id, or 0 for the current or newest one.
+	 * @param \DateTimeImmutable|null $now       Time to judge the week by; tests pass one.
 	 * @return string
 	 */
-	public function render( $requested = 0 ) {
+	public function render( $requested = 0, ?\DateTimeImmutable $now = null ) {
 		$post_id = $this->resolve_post_id( $requested );
 		$puzzle  = $post_id ? $this->get_puzzle( $post_id ) : null;
 		if ( ! $puzzle || ! $this->can_view( $post_id ) ) {
@@ -471,7 +496,8 @@ class Crossword {
 		wp_enqueue_style( 'w3pie-games-crossword' );
 		wp_enqueue_script( 'w3pie-games-crossword' );
 
-		$data  = $this->client_data( $puzzle, $post_id );
+		$data   = $this->client_data( $puzzle, $post_id, $now );
+		$hidden = $data['revealIn'] > 0 ? ' hidden' : '';
 		$level = sanitize_html_class( $puzzle['level'] );
 		$week  = wp_date( get_option( 'date_format', 'F j, Y' ), strtotime( $puzzle['weekStart'] . ' 12:00:00' ) );
 
@@ -497,8 +523,8 @@ class Crossword {
 			<div class="w3pie-crossword__controls">
 				<button type="button" class="w3pie-button" data-action="check-word"><?php esc_html_e( 'Check word', 'w3pie-games' ); ?></button>
 				<button type="button" class="w3pie-button" data-action="check-all"><?php esc_html_e( 'Check puzzle', 'w3pie-games' ); ?></button>
-				<button type="button" class="w3pie-button" data-action="reveal-word"><?php esc_html_e( 'Reveal word', 'w3pie-games' ); ?></button>
-				<button type="button" class="w3pie-button" data-action="reveal-all"><?php esc_html_e( 'Reveal puzzle', 'w3pie-games' ); ?></button>
+				<button type="button" class="w3pie-button" data-action="reveal-word"<?php echo $hidden; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- fixed string. ?>><?php esc_html_e( 'Reveal word', 'w3pie-games' ); ?></button>
+				<button type="button" class="w3pie-button" data-action="reveal-all"<?php echo $hidden; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- fixed string. ?>><?php esc_html_e( 'Reveal puzzle', 'w3pie-games' ); ?></button>
 				<button type="button" class="w3pie-button w3pie-button--quiet" data-action="clear"><?php esc_html_e( 'Clear', 'w3pie-games' ); ?></button>
 			</div>
 			<div class="w3pie-crossword__status" role="status" aria-live="polite"></div>
