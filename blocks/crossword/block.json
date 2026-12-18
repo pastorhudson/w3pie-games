@@ -1,0 +1,17 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "w3pie/crossword",
+	"version": "0.1.0",
+	"title": "W3PIE Crossword",
+	"category": "widgets",
+	"icon": "games",
+	"description": "The weekly ham exam crossword. Shows the newest published puzzle unless you pick one.",
+	"keywords": [ "crossword", "ham", "exam", "puzzle" ],
+	"textdomain": "w3pie-games",
+	"attributes": {
+		"puzzleId": { "type": "number", "default": 0 }
+	},
+	"supports": { "html": false, "align": [ "wide", "full" ] },
+	"editorScript": "file:./index.js"
+}

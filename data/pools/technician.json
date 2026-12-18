@@ -1,0 +1,2468 @@
+{
+ "schema": 1,
+ "level": "technician",
+ "name": "Technician 2026–2030",
+ "licenseClass": "Technician",
+ "element": 2,
+ "validFrom": "2026-07-01",
+ "validUntil": "2030-06-30",
+ "errataThrough": "2026-02-19",
+ "hamstudyPool": "E2_2026",
+ "source": "NCVEC Question Pool Committee (public domain)",
+ "questions": [
+  {
+   "id": "T1A01",
+   "question": "Which of the following is part of the Basis and Purpose of the Amateur Radio Service?",
+   "answer": "Advancing skills in the technical and communication phases of the radio art",
+   "figure": null
+  },
+  {
+   "id": "T1A02",
+   "question": "Which agency regulates and enforces the rules for the Amateur Radio Service in the United States?",
+   "answer": "The FCC",
+   "figure": null
+  },
+  {
+   "id": "T1A03",
+   "question": "What do the FCC rules state regarding the use of a phonetic alphabet for station identification in the Amateur Radio Service?",
+   "answer": "It is encouraged when using phone emissions",
+   "figure": null
+  },
+  {
+   "id": "T1A04",
+   "question": "How do you receive official notification of your new license and call sign after passing the exam?",
+   "answer": "Email from the FCC with a link to download the license grant",
+   "figure": null
+  },
+  {
+   "id": "T1A05",
+   "question": "What proves that the FCC has issued an operator/primary license grant?",
+   "answer": "The license appears in the FCC ULS database",
+   "figure": null
+  },
+  {
+   "id": "T1A06",
+   "question": "On which of the following HF frequencies can automatically controlled amateur propagation beacons be found?",
+   "answer": "On ten meters, between 28.200 MHz and 28.300 MHz",
+   "figure": null
+  },
+  {
+   "id": "T1A07",
+   "question": "What is the FCC Part 97 definition of a space station?",
+   "answer": "An amateur station located more than 50 km above Earth's surface",
+   "figure": null
+  },
+  {
+   "id": "T1A08",
+   "question": "Who recommends transmit/receive channels for repeater and auxiliary stations?",
+   "answer": "A Volunteer Frequency Coordinator recognized by local amateurs",
+   "figure": null
+  },
+  {
+   "id": "T1A09",
+   "question": "Who selects a Frequency Coordinator?",
+   "answer": "Amateur operators in a local or regional area whose stations are eligible to be repeater or auxiliary stations",
+   "figure": null
+  },
+  {
+   "id": "T1A10",
+   "question": "Besides an FCC-issued amateur operator license, what is required to be the control operator of a Radio Amateur Civil Emergency Service (RACES) Station?",
+   "answer": "Certification of current enrollment by a civil defense organization",
+   "figure": null
+  },
+  {
+   "id": "T1A11",
+   "question": "Which of the following is prohibited?",
+   "answer": "Willful or malicious interference",
+   "figure": null
+  },
+  {
+   "id": "T1B01",
+   "question": "Which of the following frequency ranges are available for phone operation by Technician licensees?",
+   "answer": "28.300 MHz to 28.500 MHz",
+   "figure": null
+  },
+  {
+   "id": "T1B02",
+   "question": "Which of the following U.S. amateur radio operators are allowed to contact the International Space Station (ISS) on VHF bands?",
+   "answer": "Any amateur with a Technician class or higher license",
+   "figure": null
+  },
+  {
+   "id": "T1B03",
+   "question": "Which frequency is in the 6-meter amateur band?",
+   "answer": "52.525 MHz",
+   "figure": null
+  },
+  {
+   "id": "T1B04",
+   "question": "Which amateur band includes 146.52 MHz?",
+   "answer": "2 meters",
+   "figure": null
+  },
+  {
+   "id": "T1B05",
+   "question": "Which of the following bands include frequencies where Technicians are authorized to use digital modes such as FT8?",
+   "answer": "All these choices are correct",
+   "figure": null
+  },
+  {
+   "id": "T1B06",
+   "question": "On which HF bands does a Technician class operator have phone privileges?",
+   "answer": "10-meter band only",
+   "figure": null
+  },
+  {
+   "id": "T1B07",
+   "question": "Which of the following VHF/UHF band segments are limited to CW only?",
+   "answer": "50.0 MHz to 50.1 MHz and 144.0 MHz to 144.1 MHz",
+   "figure": null
+  },
+  {
+   "id": "T1B08",
+   "question": "How are US amateurs restricted in segments of bands where the Amateur Radio Service is secondary?",
+   "answer": "U.S. amateurs may find non-amateur stations in those segments, and must avoid interfering with them",
+   "figure": null
+  },
+  {
+   "id": "T1B09",
+   "question": "Why should you not set your transmit frequency to be exactly at the edge of an amateur band or sub-band?",
+   "answer": "All these choices are correct",
+   "figure": null
+  },
+  {
+   "id": "T1B10",
+   "question": "Where may SSB phone be used in amateur bands above 50 MHz?",
+   "answer": "In at least some segment of all these bands",
+   "figure": null
+  },
+  {
+   "id": "T1B11",
+   "question": "What is the maximum peak envelope power output for Technician class operators in their HF band segments?",
+   "answer": "200 watts",
+   "figure": null
+  },
+  {
+   "id": "T1B12",
+   "question": "Except for some specific restrictions, what is the maximum peak envelope power output for Technician class operators using frequencies above 30 MHz?",
+   "answer": "1500 watts",
+   "figure": null
+  },
+  {
+   "id": "T1C01",
+   "question": "For which classes of amateur radio licenses does the FCC currently issue new licenses?",
+   "answer": "Technician, General, Amateur Extra",
+   "figure": null
+  },
+  {
+   "id": "T1C02",
+   "question": "Who may select a desired call sign under the vanity call sign rules?",
+   "answer": "Any licensed amateur",
+   "figure": null
+  },
+  {
+   "id": "T1C03",
+   "question": "What types of international communications are FCC-licensed amateur radio stations permitted to make?",
+   "answer": "Communications incidental to the purposes of the Amateur Radio Service and remarks of a personal character",
+   "figure": null
+  },
+  {
+   "id": "T1C04",
+   "question": "What may happen if the FCC is unable to reach you by email?",
+   "answer": "Revocation of the station license or suspension of the operator license",
+   "figure": null
+  },
+  {
+   "id": "T1C05",
+   "question": "Which of the following is a valid Group D call sign format for Technician class?",
+   "answer": "KF1XXX",
+   "figure": null
+  },
+  {
+   "id": "T1C06",
+   "question": "Which of the following statements is true about using your amateur radio license when operating aboard a vessel or craft in international waters?",
+   "answer": "You may operate from a US-documented vessel with the master's permission",
+   "figure": null
+  },
+  {
+   "id": "T1C07",
+   "question": "How long before the expiration date may an amateur radio license renewal be requested?",
+   "answer": "90 days",
+   "figure": null
+  },
+  {
+   "id": "T1C08",
+   "question": "What is the normal term for an FCC-issued amateur radio license?",
+   "answer": "Ten years",
+   "figure": null
+  },
+  {
+   "id": "T1C09",
+   "question": "What is the grace period for renewal if an amateur license expires?",
+   "answer": "Two years",
+   "figure": null
+  },
+  {
+   "id": "T1C10",
+   "question": "How soon after passing the examination for your first amateur radio license may you transmit on the amateur radio bands?",
+   "answer": "As soon as your operator/station license grant appears in the FCC’s license database",
+   "figure": null
+  },
+  {
+   "id": "T1C11",
+   "question": "If your license has expired and is still within the allowable grace period, may you continue to transmit on the amateur radio bands?",
+   "answer": "No, you must wait until the license has been renewed",
+   "figure": null
+  },
+  {
+   "id": "T1D01",
+   "question": "With which countries are FCC-licensed amateur radio stations prohibited from exchanging communications?",
+   "answer": "Any country whose administration has notified the International Telecommunication Union (ITU) that it objects to such communications",
+   "figure": null
+  },
+  {
+   "id": "T1D02",
+   "question": "Under which of the following circumstances are one-way transmissions by an amateur station prohibited?",
+   "answer": "Broadcasting",
+   "figure": null
+  },
+  {
+   "id": "T1D03",
+   "question": "When is it permissible to transmit messages encoded to obscure their meaning?",
+   "answer": "Only when transmitting control commands to space stations or model craft",
+   "figure": null
+  },
+  {
+   "id": "T1D04",
+   "question": "Under what conditions is an amateur station authorized to transmit music using a phone emission?",
+   "answer": "When incidental to an authorized retransmission of manned spacecraft communications",
+   "figure": null
+  },
+  {
+   "id": "T1D05",
+   "question": "When may amateur radio operators use their stations to notify other amateurs of the availability of equipment for sale or trade?",
+   "answer": "When selling amateur radio equipment and not on a regular basis",
+   "figure": null
+  },
+  {
+   "id": "T1D06",
+   "question": "What, if any, are the restrictions concerning transmission of language that may be considered indecent or obscene?",
+   "answer": "Any such language is prohibited",
+   "figure": null
+  },
+  {
+   "id": "T1D07",
+   "question": "Which of the following is an example of an auxiliary station?",
+   "answer": "A station sending one-way transmissions between a remote repeater receiver and the main repeater transmitter",
+   "figure": null
+  },
+  {
+   "id": "T1D08",
+   "question": "In which of the following circumstances may the control operator of an amateur station receive compensation for operating that station?",
+   "answer": "When the communication is a part of classroom instruction at an educational institution",
+   "figure": null
+  },
+  {
+   "id": "T1D09",
+   "question": "When may amateur stations transmit information in support of broadcasting, program production, or news gathering, assuming no other means is available?",
+   "answer": "When such communications are directly related to the immediate safety of human life or protection of property",
+   "figure": null
+  },
+  {
+   "id": "T1D10",
+   "question": "How does the FCC define broadcasting for the Amateur Radio Service?",
+   "answer": "Transmissions intended for reception by the general public",
+   "figure": null
+  },
+  {
+   "id": "T1D11",
+   "question": "When may an amateur station transmit without identifying on the air?",
+   "answer": "When transmitting signals to control model craft",
+   "figure": null
+  },
+  {
+   "id": "T1D12",
+   "question": "Which of the following is required when making on-the-air test transmissions?",
+   "answer": "Identify the transmitting station",
+   "figure": null
+  },
+  {
+   "id": "T1E01",
+   "question": "When may an amateur station transmit without a control operator?",
+   "answer": "Never",
+   "figure": null
+  },
+  {
+   "id": "T1E02",
+   "question": "Who may be the control operator of a station communicating through an amateur satellite or space station?",
+   "answer": "Any amateur allowed to transmit on the satellite uplink frequency",
+   "figure": null
+  },
+  {
+   "id": "T1E03",
+   "question": "Who must designate the station control operator?",
+   "answer": "The station licensee",
+   "figure": null
+  },
+  {
+   "id": "T1E04",
+   "question": "What determines the transmitting frequency privileges of an amateur station?",
+   "answer": "The class of operator license held by the control operator",
+   "figure": null
+  },
+  {
+   "id": "T1E05",
+   "question": "What is an amateur station’s control point?",
+   "answer": "The location at which the control operator function is performed",
+   "figure": null
+  },
+  {
+   "id": "T1E06",
+   "question": "When, other than during an emergency, may a Technician class licensee be the control operator of a station operating in an Amateur Extra Class band segment?",
+   "answer": "At no time",
+   "figure": null
+  },
+  {
+   "id": "T1E07",
+   "question": "When the control operator is not the station licensee, who is responsible for the proper operation of the station?",
+   "answer": "The control operator and the station licensee",
+   "figure": null
+  },
+  {
+   "id": "T1E08",
+   "question": "Which of the following is an example of automatic control?",
+   "answer": "Repeater operation",
+   "figure": null
+  },
+  {
+   "id": "T1E09",
+   "question": "Which amateur stations may be remotely controlled?",
+   "answer": "Any station",
+   "figure": null
+  },
+  {
+   "id": "T1E10",
+   "question": "Which of the following is an example of remote control as defined in Part 97?",
+   "answer": "Operating the station over the internet",
+   "figure": null
+  },
+  {
+   "id": "T1E11",
+   "question": "What is a control operator as defined in Part 97?",
+   "answer": "An amateur operator designated by the licensee of a station to be responsible for transmissions and FCC rules compliance at that station",
+   "figure": null
+  },
+  {
+   "id": "T1F01",
+   "question": "When must the station licensee make the station and the station records available for inspection?",
+   "answer": "At any time upon request by an FCC representative",
+   "figure": null
+  },
+  {
+   "id": "T1F02",
+   "question": "How often must you identify with your FCC-assigned call sign when using tactical call signs such as “Race Headquarters”?",
+   "answer": "At least every 10 minutes during and at the end of a communication",
+   "figure": null
+  },
+  {
+   "id": "T1F03",
+   "question": "When are you required to transmit your assigned call sign?",
+   "answer": "At least every 10 minutes during and at the end of a communication",
+   "figure": null
+  },
+  {
+   "id": "T1F04",
+   "question": "What language must you use for identification when using a phone emission?",
+   "answer": "English",
+   "figure": null
+  },
+  {
+   "id": "T1F05",
+   "question": "What method of call sign identification is required for a station transmitting phone signals?",
+   "answer": "Send the call sign using a CW or phone emission",
+   "figure": null
+  },
+  {
+   "id": "T1F06",
+   "question": "Which of the following self-assigned indicators are acceptable when using a phone transmission?",
+   "answer": "All these choices are correct",
+   "figure": null
+  },
+  {
+   "id": "T1F07",
+   "question": "Which of the following restrictions apply when a non-licensed person speaks to a foreign amateur radio station via a station under the control of an FCC-licensed amateur radio operator?",
+   "answer": "The foreign station must be in a country with which the U.S. has a third-party agreement",
+   "figure": null
+  },
+  {
+   "id": "T1F08",
+   "question": "What is the definition of third-party communications?",
+   "answer": "A message from a control operator to another amateur station control operator on behalf of another person",
+   "figure": null
+  },
+  {
+   "id": "T1F09",
+   "question": "What type of amateur station simultaneously retransmits the signal of another amateur station on a different channel or channels?",
+   "answer": "Repeater station",
+   "figure": null
+  },
+  {
+   "id": "T1F10",
+   "question": "Who is accountable if a repeater inadvertently retransmits communications that violate the FCC rules?",
+   "answer": "The control operator of the originating station",
+   "figure": null
+  },
+  {
+   "id": "T1F11",
+   "question": "Which of the following is a requirement for the issuance of a club station license grant?",
+   "answer": "The club must have at least four members",
+   "figure": null
+  },
+  {
+   "id": "T2A01",
+   "question": "What is a common repeater frequency offset in the 2-meter band?",
+   "answer": "Plus or minus 600 kHz",
+   "figure": null
+  },
+  {
+   "id": "T2A02",
+   "question": "What is the national calling frequency for FM simplex operations in the 2-meter band?",
+   "answer": "146.520 MHz",
+   "figure": null
+  },
+  {
+   "id": "T2A03",
+   "question": "What is a common repeater frequency offset in the 70-centimeter band?",
+   "answer": "Plus or minus 5 MHz",
+   "figure": null
+  },
+  {
+   "id": "T2A04",
+   "question": "What is an appropriate way to call another station on a repeater if you know the other station's call sign?",
+   "answer": "Say the station's call sign, then identify with your call sign",
+   "figure": null
+  },
+  {
+   "id": "T2A05",
+   "question": "How should you respond to a station calling CQ?",
+   "answer": "Transmit the other station’s call sign followed by your call sign",
+   "figure": null
+  },
+  {
+   "id": "T2A06",
+   "question": "What is an effective way to seek a call from any phone station when not using a repeater?",
+   "answer": "Repeat “CQ” a few times, followed by “this is,” and your call sign, then pause to listen; repeat as necessary",
+   "figure": null
+  },
+  {
+   "id": "T2A07",
+   "question": "What does the term \"repeater offset\" mean?",
+   "answer": "The difference between a repeater’s transmit and receive frequencies",
+   "figure": null
+  },
+  {
+   "id": "T2A08",
+   "question": "What is the meaning of the procedural signal “CQ”?",
+   "answer": "Calling any station",
+   "figure": null
+  },
+  {
+   "id": "T2A09",
+   "question": "Which of the following is a customary way to indicate a station is listening on a repeater and looking for a contact?",
+   "answer": "The station’s call sign followed by the word “listening”",
+   "figure": null
+  },
+  {
+   "id": "T2A10",
+   "question": "What is a band plan, beyond the privileges established by the FCC?",
+   "answer": "A voluntary guideline for using different modes or activities within an amateur band",
+   "figure": null
+  },
+  {
+   "id": "T2A11",
+   "question": "What term describes an amateur station that is transmitting and receiving on the same frequency?",
+   "answer": "Simplex",
+   "figure": null
+  },
+  {
+   "id": "T2B01",
+   "question": "What is the purpose of the reverse function on a VHF/UHF transceiver?",
+   "answer": "To listen on a repeater’s input frequency",
+   "figure": null
+  },
+  {
+   "id": "T2B02",
+   "question": "What term describes the use of a sub-audible tone transmitted along with normal voice audio to open the squelch of a receiver?",
+   "answer": "CTCSS",
+   "figure": null
+  },
+  {
+   "id": "T2B03",
+   "question": "Which of the following describes a linked repeater network?",
+   "answer": "A network of repeaters in which signals received by one repeater are transmitted by all the repeaters in the network",
+   "figure": null
+  },
+  {
+   "id": "T2B04",
+   "question": "Which of the following could be the reason you are unable to access a repeater whose output you can hear?",
+   "answer": "All these choices are correct",
+   "figure": null
+  },
+  {
+   "id": "T2B05",
+   "question": "Which of the following would cause your FM transmission audio to drop out on voice peaks?",
+   "answer": "You are talking too loudly",
+   "figure": null
+  },
+  {
+   "id": "T2B06",
+   "question": "What type of signaling to a repeater uses two simultaneous audio tones?",
+   "answer": "DTMF",
+   "figure": null
+  },
+  {
+   "id": "T2B07",
+   "question": "How can you join a digital repeater’s “talkgroup”?",
+   "answer": "Program your radio with the group’s ID or code",
+   "figure": null
+  },
+  {
+   "id": "T2B08",
+   "question": "Which of the following applies when two stations transmitting on the same frequency interfere with each other?",
+   "answer": "The stations should negotiate continued use of the frequency",
+   "figure": null
+  },
+  {
+   "id": "T2B09",
+   "question": "Why are simplex channels designated in the VHF/UHF band plans?",
+   "answer": "So stations within range of each other can communicate without tying up a repeater",
+   "figure": null
+  },
+  {
+   "id": "T2B10",
+   "question": "Which Q signal indicates that you are receiving interference from other stations?",
+   "answer": "QRM",
+   "figure": null
+  },
+  {
+   "id": "T2B11",
+   "question": "Which Q signal indicates that you are changing frequency?",
+   "answer": "QSY",
+   "figure": null
+  },
+  {
+   "id": "T2B12",
+   "question": "What is the digital color code used on DMR repeater systems?",
+   "answer": "An access code which must be programmed into a DMR transmitter to access a specific repeater",
+   "figure": null
+  },
+  {
+   "id": "T2B13",
+   "question": "What is the purpose of a squelch function?",
+   "answer": "Mute the receiver audio when a signal is not present",
+   "figure": null
+  },
+  {
+   "id": "T2B14",
+   "question": "Which of the following is a “talkgroup”?",
+   "answer": "An identifier used by DMR to organize radio traffic so that those who want to hear the group aren’t bothered by other radio traffic",
+   "figure": null
+  },
+  {
+   "id": "T2C01",
+   "question": "When do the FCC Part 97 Amateur Radio Service rules NOT apply to the operation of an amateur station?",
+   "answer": "FCC rules always apply",
+   "figure": null
+  },
+  {
+   "id": "T2C02",
+   "question": "Which of the following are typical duties of a Net Control Station?",
+   "answer": "Call the net to order and direct communications between stations checking in",
+   "figure": null
+  },
+  {
+   "id": "T2C03",
+   "question": "What technique is used to ensure that voice messages containing unusual words are received correctly?",
+   "answer": "Spell the words using a standard phonetic alphabet",
+   "figure": null
+  },
+  {
+   "id": "T2C04",
+   "question": "What is RACES?",
+   "answer": "An FCC Part 97 amateur radio service for civil defense communications during national emergencies",
+   "figure": null
+  },
+  {
+   "id": "T2C05",
+   "question": "What does the term “traffic” refer to in net operation?",
+   "answer": "Formal messages exchanged by net stations",
+   "figure": null
+  },
+  {
+   "id": "T2C06",
+   "question": "What is the Amateur Radio Emergency Service (ARES)?",
+   "answer": "A group of licensed amateurs who have voluntarily registered their qualifications and equipment for communications duty in the public service",
+   "figure": null
+  },
+  {
+   "id": "T2C07",
+   "question": "Which of the following is standard practice when you participate in a net?",
+   "answer": "Unless you are reporting an emergency, transmit only when directed by the net control station",
+   "figure": null
+  },
+  {
+   "id": "T2C08",
+   "question": "Which of the following relays messages using email addresses based on amateur callsigns?",
+   "answer": "Winlink",
+   "figure": null
+  },
+  {
+   "id": "T2C09",
+   "question": "Are amateur station control operators ever permitted to operate outside the frequency privileges of their license class?",
+   "answer": "Yes, but only in situations involving the immediate safety of human life or protection of property",
+   "figure": null
+  },
+  {
+   "id": "T2C10",
+   "question": "What information is contained in the preamble of a formal traffic message?",
+   "answer": "Information needed to track the message",
+   "figure": null
+  },
+  {
+   "id": "T2C11",
+   "question": "What is meant by “check” in a radiogram header?",
+   "answer": "The number of words or word equivalents in the text portion of the message",
+   "figure": null
+  },
+  {
+   "id": "T2C12",
+   "question": "Which of the following requires certification by a civil defense agency?",
+   "answer": "RACES",
+   "figure": null
+  },
+  {
+   "id": "T3A01",
+   "question": "Why do VHF signal strengths sometimes vary greatly when the antenna is moved only a few feet?",
+   "answer": "Multipath propagation cancels or reinforces signals",
+   "figure": null
+  },
+  {
+   "id": "T3A02",
+   "question": "How does vegetation affect UHF and microwave signals?",
+   "answer": "Absorbs signals, leading to poor reception of weak signals",
+   "figure": null
+  },
+  {
+   "id": "T3A03",
+   "question": "What antenna polarization is normally used for long-distance CW and SSB contacts on the VHF and UHF bands?",
+   "answer": "Horizontal",
+   "figure": null
+  },
+  {
+   "id": "T3A04",
+   "question": "What is the effect of antenna cross-polarization over a line-of-sight VHF or UHF path?",
+   "answer": "Received signal strength is reduced",
+   "figure": null
+  },
+  {
+   "id": "T3A05",
+   "question": "When using a directional antenna, how might your station be able to communicate with a distant repeater if buildings or obstructions are blocking the direct line of sight path?",
+   "answer": "Try to find a path that reflects signals to the repeater",
+   "figure": null
+  },
+  {
+   "id": "T3A06",
+   "question": "What is the meaning of the term “picket fencing”?",
+   "answer": "Rapid flutter on mobile signals due to multipath propagation",
+   "figure": null
+  },
+  {
+   "id": "T3A07",
+   "question": "What weather condition might decrease range at microwave frequencies?",
+   "answer": "Precipitation",
+   "figure": null
+  },
+  {
+   "id": "T3A08",
+   "question": "What is a likely cause of irregular fading of signals propagated by the ionosphere?",
+   "answer": "Random combining of signals arriving via different paths",
+   "figure": null
+  },
+  {
+   "id": "T3A09",
+   "question": "Which of the following results from the fact that signals propagated by the ionosphere are elliptically polarized?",
+   "answer": "Either vertically or horizontally polarized antennas may be used for transmission or reception",
+   "figure": null
+  },
+  {
+   "id": "T3A10",
+   "question": "What effect does multi-path propagation have on data transmissions?",
+   "answer": "Error rates are likely to increase",
+   "figure": null
+  },
+  {
+   "id": "T3A11",
+   "question": "Which region of the atmosphere can reflect HF radio waves?",
+   "answer": "The ionosphere",
+   "figure": null
+  },
+  {
+   "id": "T3A12",
+   "question": "What effect does fog or rain have on 10-meter and 6-meter band signals?",
+   "answer": "Little effect",
+   "figure": null
+  },
+  {
+   "id": "T3B01",
+   "question": "What is the relationship between the electric and magnetic fields of an electromagnetic wave?",
+   "answer": "They are at right angles",
+   "figure": null
+  },
+  {
+   "id": "T3B02",
+   "question": "What property of a radio wave defines its polarization?",
+   "answer": "The orientation of the electric field",
+   "figure": null
+  },
+  {
+   "id": "T3B03",
+   "question": "What are the two components of a radio wave?",
+   "answer": "Electric and magnetic fields",
+   "figure": null
+  },
+  {
+   "id": "T3B04",
+   "question": "What is the velocity of a radio wave traveling through free space?",
+   "answer": "Speed of light",
+   "figure": null
+  },
+  {
+   "id": "T3B05",
+   "question": "What is the relationship between wavelength and frequency?",
+   "answer": "Wavelength gets shorter as frequency increases",
+   "figure": null
+  },
+  {
+   "id": "T3B06",
+   "question": "What is the formula for converting frequency to approximate wavelength in meters?",
+   "answer": "Wavelength in meters equals 300 divided by frequency in megahertz",
+   "figure": null
+  },
+  {
+   "id": "T3B07",
+   "question": "In addition to frequency, which of the following is used to identify amateur radio bands?",
+   "answer": "The approximate wavelength in meters",
+   "figure": null
+  },
+  {
+   "id": "T3B08",
+   "question": "What frequency range is referred to as VHF?",
+   "answer": "30 MHz to 300 MHz",
+   "figure": null
+  },
+  {
+   "id": "T3B09",
+   "question": "What frequency range is referred to as UHF?",
+   "answer": "300 to 3000 MHz",
+   "figure": null
+  },
+  {
+   "id": "T3B10",
+   "question": "What frequency range is referred to as HF?",
+   "answer": "3 to 30 MHz",
+   "figure": null
+  },
+  {
+   "id": "T3B11",
+   "question": "What is the approximate velocity of a radio wave in free space?",
+   "answer": "300,000,000 meters per second",
+   "figure": null
+  },
+  {
+   "id": "T3B12",
+   "question": "Which of these frequencies travels at the highest velocity in free space?",
+   "answer": "All radio frequencies travel at the same velocity",
+   "figure": null
+  },
+  {
+   "id": "T3C01",
+   "question": "Why are simplex UHF signals rarely heard beyond their radio horizon?",
+   "answer": "UHF signals are usually not propagated by the ionosphere",
+   "figure": null
+  },
+  {
+   "id": "T3C02",
+   "question": "What is a characteristic of HF communication compared with communications on VHF and higher frequencies?",
+   "answer": "Long-distance ionospheric propagation is far more common on HF",
+   "figure": null
+  },
+  {
+   "id": "T3C03",
+   "question": "What is one characteristic of VHF signals received via auroral backscatter?",
+   "answer": "They are distorted, with a characteristic raspy sound",
+   "figure": null
+  },
+  {
+   "id": "T3C04",
+   "question": "Which of the following types of propagation is most commonly associated with occasional strong signals on the 10-, 6-, and 2-meter bands from beyond the radio horizon?",
+   "answer": "Sporadic E",
+   "figure": null
+  },
+  {
+   "id": "T3C05",
+   "question": "Which of the following effects may allow radio signals to travel beyond obstructions between the transmitting and receiving stations?",
+   "answer": "Knife-edge diffraction",
+   "figure": null
+  },
+  {
+   "id": "T3C06",
+   "question": "What type of propagation is responsible for allowing over-the-horizon VHF and UHF communications to ranges of approximately 300 miles on a regular basis?",
+   "answer": "Tropospheric ducting",
+   "figure": null
+  },
+  {
+   "id": "T3C07",
+   "question": "What band is best suited for communicating via meteor scatter?",
+   "answer": "6 meters",
+   "figure": null
+  },
+  {
+   "id": "T3C08",
+   "question": "What causes tropospheric ducting?",
+   "answer": "Temperature inversions in the atmosphere",
+   "figure": null
+  },
+  {
+   "id": "T3C09",
+   "question": "What is generally the best time for long-distance 10-meter band propagation via the F region?",
+   "answer": "From dawn to shortly after sunset during periods of high sunspot activity",
+   "figure": null
+  },
+  {
+   "id": "T3C10",
+   "question": "Which of the following bands may provide long-distance communications via the ionosphere’s F region during the peak of the sunspot cycle?",
+   "answer": "6 and 10 meters",
+   "figure": null
+  },
+  {
+   "id": "T3C11",
+   "question": "Why is the radio horizon for VHF and UHF signals more distant than the visual horizon?",
+   "answer": "The atmosphere refracts radio waves slightly",
+   "figure": null
+  },
+  {
+   "id": "T4A01",
+   "question": "Which of the following is an appropriate power supply rating for a typical 50-watt output mobile FM transceiver?",
+   "answer": "13.8 volts at 12 amperes",
+   "figure": null
+  },
+  {
+   "id": "T4A02",
+   "question": "Which of the following should be considered when selecting an accessory SWR meter?",
+   "answer": "The frequency and power level at which the measurements will be made",
+   "figure": null
+  },
+  {
+   "id": "T4A03",
+   "question": "Why are short, heavy-gauge wires used for a transceiver’s DC power connection?",
+   "answer": "To minimize voltage drop when transmitting",
+   "figure": null
+  },
+  {
+   "id": "T4A04",
+   "question": "How are the audio input and output of a transceiver connected in a station configured to operate using FT8?",
+   "answer": "To the audio output and input of a computer running FT8 software",
+   "figure": null
+  },
+  {
+   "id": "T4A05",
+   "question": "Where should an RF power meter be installed?",
+   "answer": "In the feed line, between the transmitter and antenna",
+   "figure": null
+  },
+  {
+   "id": "T4A06",
+   "question": "What signals are used in a computer-radio interface for digital mode operation?",
+   "answer": "Receive audio, transmit audio, and transmitter keying",
+   "figure": null
+  },
+  {
+   "id": "T4A07",
+   "question": "Which of the following is one of the connections required between a computer and a transceiver to operate digital modes?",
+   "answer": "Computer “line in” to transceiver speaker connector",
+   "figure": null
+  },
+  {
+   "id": "T4A08",
+   "question": "Which of the following conductors is preferred for bonding at RF?",
+   "answer": "Flat copper strap",
+   "figure": null
+  },
+  {
+   "id": "T4A09",
+   "question": "How can you determine the length of time that equipment can be powered from a battery?",
+   "answer": "Divide the battery ampere-hour rating by the average current draw of the equipment",
+   "figure": null
+  },
+  {
+   "id": "T4A10",
+   "question": "What function does a digital mode hotspot perform for nearby transceivers?",
+   "answer": "Communication with a digital voice or data network",
+   "figure": null
+  },
+  {
+   "id": "T4A11",
+   "question": "Where should the negative power return of a mobile transceiver be connected in a vehicle?",
+   "answer": "At the 12-volt battery chassis ground",
+   "figure": null
+  },
+  {
+   "id": "T4A12",
+   "question": "What is an electronic keyer?",
+   "answer": "A device that assists in manual sending of Morse code",
+   "figure": null
+  },
+  {
+   "id": "T4B01",
+   "question": "What is the effect of excessive microphone gain on SSB transmissions?",
+   "answer": "Distorted transmitted audio",
+   "figure": null
+  },
+  {
+   "id": "T4B02",
+   "question": "Which of the following can be used to enter a transceiver’s operating frequency?",
+   "answer": "The keypad or VFO knob",
+   "figure": null
+  },
+  {
+   "id": "T4B03",
+   "question": "How is squelch adjusted so that a weak FM signal can be heard?",
+   "answer": "Set the squelch threshold so that receiver output audio is on all the time",
+   "figure": null
+  },
+  {
+   "id": "T4B04",
+   "question": "What does an FM signal sound like when received slightly off frequency?",
+   "answer": "The audio becomes distorted",
+   "figure": null
+  },
+  {
+   "id": "T4B05",
+   "question": "What does the scanning function of an FM transceiver do?",
+   "answer": "Tunes through a range of frequencies to check for activity",
+   "figure": null
+  },
+  {
+   "id": "T4B06",
+   "question": "Which of the following controls could be used if the voice pitch of a single-sideband signal returning to your CQ call seems too high or low?",
+   "answer": "The RIT or Clarifier",
+   "figure": null
+  },
+  {
+   "id": "T4B07",
+   "question": "What is a DMR “code plug”?",
+   "answer": "Configuration data loaded onto your radio to access repeaters and talkgroups",
+   "figure": null
+  },
+  {
+   "id": "T4B08",
+   "question": "What is the advantage of having a choice of receiver filter bandwidths in a multimode transceiver?",
+   "answer": "Permits noise or interference reduction by selecting a bandwidth matching the mode",
+   "figure": null
+  },
+  {
+   "id": "T4B09",
+   "question": "How is a specific group of stations selected on a DMR digital voice transceiver?",
+   "answer": "By entering the group’s identification code",
+   "figure": null
+  },
+  {
+   "id": "T4B10",
+   "question": "Which of the following receiver filter bandwidths provides the best signal-to-noise ratio for SSB reception?",
+   "answer": "2400 Hz",
+   "figure": null
+  },
+  {
+   "id": "T4B11",
+   "question": "Which of the following must be programmed into a D-STAR digital transceiver before transmitting?",
+   "answer": "Your call sign",
+   "figure": null
+  },
+  {
+   "id": "T5A01",
+   "question": "Electrical current is measured in which of the following units?",
+   "answer": "Amperes",
+   "figure": null
+  },
+  {
+   "id": "T5A02",
+   "question": "Electrical power is measured in which of the following units?",
+   "answer": "Watts",
+   "figure": null
+  },
+  {
+   "id": "T5A03",
+   "question": "What is the term for the flow of electrons in an electric circuit?",
+   "answer": "Current",
+   "figure": null
+  },
+  {
+   "id": "T5A04",
+   "question": "What term describes the number of times per second that an alternating current makes a complete cycle?",
+   "answer": "Frequency",
+   "figure": null
+  },
+  {
+   "id": "T5A05",
+   "question": "A difference in which of the following causes electron flow?",
+   "answer": "Voltage",
+   "figure": null
+  },
+  {
+   "id": "T5A06",
+   "question": "What is the unit of frequency?",
+   "answer": "Hertz",
+   "figure": null
+  },
+  {
+   "id": "T5A07",
+   "question": "Why are metals generally good conductors of electricity?",
+   "answer": "They have many free electrons",
+   "figure": null
+  },
+  {
+   "id": "T5A08",
+   "question": "Which of the following is a good electrical insulator?",
+   "answer": "Glass",
+   "figure": null
+  },
+  {
+   "id": "T5A09",
+   "question": "Which of the following describes alternating current?",
+   "answer": "Current that alternates between positive and negative directions",
+   "figure": null
+  },
+  {
+   "id": "T5A10",
+   "question": "Which term describes the rate at which electrical energy is used?",
+   "answer": "Power",
+   "figure": null
+  },
+  {
+   "id": "T5A11",
+   "question": "What type of current flow is opposed by resistance?",
+   "answer": "All these choices are correct",
+   "figure": null
+  },
+  {
+   "id": "T5B01",
+   "question": "How many milliamperes is 1.5 amperes?",
+   "answer": "1500 milliamperes",
+   "figure": null
+  },
+  {
+   "id": "T5B02",
+   "question": "Which is equal to 1,500,000 hertz?",
+   "answer": "1500 kHz",
+   "figure": null
+  },
+  {
+   "id": "T5B03",
+   "question": "Which is equal to one kilovolt?",
+   "answer": "One thousand volts",
+   "figure": null
+  },
+  {
+   "id": "T5B04",
+   "question": "Which is equal to one microvolt?",
+   "answer": "One one-millionth of a volt",
+   "figure": null
+  },
+  {
+   "id": "T5B05",
+   "question": "Which is equal to 500 milliwatts?",
+   "answer": "0.5 watts",
+   "figure": null
+  },
+  {
+   "id": "T5B06",
+   "question": "Which is equal to 3000 milliamperes?",
+   "answer": "3 amperes",
+   "figure": null
+  },
+  {
+   "id": "T5B07",
+   "question": "Which is equal to 3.525 MHz?",
+   "answer": "3525 kHz",
+   "figure": null
+  },
+  {
+   "id": "T5B08",
+   "question": "Which is equal to 1,000,000 picofarads?",
+   "answer": "1 microfarad",
+   "figure": null
+  },
+  {
+   "id": "T5B09",
+   "question": "Which decibel value most closely represents a power increase from 5 watts to 10 watts?",
+   "answer": "3 dB",
+   "figure": null
+  },
+  {
+   "id": "T5B10",
+   "question": "Which decibel value most closely represents a power decrease from 12 watts to 3 watts?",
+   "answer": "-6 dB",
+   "figure": null
+  },
+  {
+   "id": "T5B11",
+   "question": "Which decibel value represents a power increase from 20 watts to 200 watts?",
+   "answer": "10 dB",
+   "figure": null
+  },
+  {
+   "id": "T5B12",
+   "question": "Which is equal to 28400 kHz?",
+   "answer": "28.400 MHz",
+   "figure": null
+  },
+  {
+   "id": "T5B13",
+   "question": "Which is equal to 2425 MHz?",
+   "answer": "2.425 GHz",
+   "figure": null
+  },
+  {
+   "id": "T5C01",
+   "question": "What describes the ability to store energy in an electric field?",
+   "answer": "Capacitance",
+   "figure": null
+  },
+  {
+   "id": "T5C02",
+   "question": "What is the unit of capacitance?",
+   "answer": "Farad",
+   "figure": null
+  },
+  {
+   "id": "T5C03",
+   "question": "What describes the ability to store energy in a magnetic field?",
+   "answer": "Inductance",
+   "figure": null
+  },
+  {
+   "id": "T5C04",
+   "question": "What is the unit of inductance?",
+   "answer": "Henry",
+   "figure": null
+  },
+  {
+   "id": "T5C05",
+   "question": "What is the unit of impedance?",
+   "answer": "Ohm",
+   "figure": null
+  },
+  {
+   "id": "T5C06",
+   "question": "What is the abbreviation for kilohertz?",
+   "answer": "kHz",
+   "figure": null
+  },
+  {
+   "id": "T5C07",
+   "question": "What is the abbreviation for megahertz?",
+   "answer": "MHz",
+   "figure": null
+  },
+  {
+   "id": "T5C08",
+   "question": "What formula is used to calculate electrical power (P) in a DC circuit?",
+   "answer": "P = I x E",
+   "figure": null
+  },
+  {
+   "id": "T5C09",
+   "question": "How much power is delivered by a voltage of 13.8 volts DC and a current of 10 amperes?",
+   "answer": "138 watts",
+   "figure": null
+  },
+  {
+   "id": "T5C10",
+   "question": "How much power is delivered by a voltage of 12 volts DC and a current of 2.5 amperes?",
+   "answer": "30 watts",
+   "figure": null
+  },
+  {
+   "id": "T5C11",
+   "question": "How much current is required to deliver 120 watts at a voltage of 12 volts DC?",
+   "answer": "10 amperes",
+   "figure": null
+  },
+  {
+   "id": "T5C12",
+   "question": "What is impedance?",
+   "answer": "The opposition to AC current flow",
+   "figure": null
+  },
+  {
+   "id": "T5D01",
+   "question": "What formula is used to calculate current in a circuit?",
+   "answer": "I = E / R",
+   "figure": null
+  },
+  {
+   "id": "T5D02",
+   "question": "What formula is used to calculate voltage in a circuit?",
+   "answer": "E = I x R",
+   "figure": null
+  },
+  {
+   "id": "T5D03",
+   "question": "What formula is used to calculate resistance in a circuit?",
+   "answer": "R = E / I",
+   "figure": null
+  },
+  {
+   "id": "T5D04",
+   "question": "What is the resistance of a circuit in which a current of 3 amperes flows when connected to 90 volts?",
+   "answer": "30 ohms",
+   "figure": null
+  },
+  {
+   "id": "T5D05",
+   "question": "What is the resistance of a circuit for which the applied voltage is 12 volts and the current flow is 1.5 amperes?",
+   "answer": "8 ohms",
+   "figure": null
+  },
+  {
+   "id": "T5D06",
+   "question": "What is the resistance of a circuit that draws 4 amperes from a 12-volt source?",
+   "answer": "3 ohms",
+   "figure": null
+  },
+  {
+   "id": "T5D07",
+   "question": "What is the current in a circuit with an applied voltage of 120 volts and a resistance of 80 ohms?",
+   "answer": "1.5 amperes",
+   "figure": null
+  },
+  {
+   "id": "T5D08",
+   "question": "What is the current through a 100-ohm resistor connected across 200 volts?",
+   "answer": "2 amperes",
+   "figure": null
+  },
+  {
+   "id": "T5D09",
+   "question": "What is the current through a 24-ohm resistor connected across 240 volts?",
+   "answer": "10 amperes",
+   "figure": null
+  },
+  {
+   "id": "T5D10",
+   "question": "What is the voltage across a 2-ohm resistor if a current of 0.5 amperes flows through it?",
+   "answer": "1 volt",
+   "figure": null
+  },
+  {
+   "id": "T5D11",
+   "question": "What is the voltage across a 10-ohm resistor if a current of 1 ampere flows through it?",
+   "answer": "10 volts",
+   "figure": null
+  },
+  {
+   "id": "T5D12",
+   "question": "What is the voltage across a 10-ohm resistor if a current of 2 amperes flows through it?",
+   "answer": "20 volts",
+   "figure": null
+  },
+  {
+   "id": "T5D13",
+   "question": "In which type of circuit is the current always the same through all components?",
+   "answer": "Series",
+   "figure": null
+  },
+  {
+   "id": "T5D14",
+   "question": "In which type of circuit is the voltage always the same across all components?",
+   "answer": "Parallel",
+   "figure": null
+  },
+  {
+   "id": "T6A01",
+   "question": "What electrical component opposes the flow of current in a DC circuit?",
+   "answer": "Resistor",
+   "figure": null
+  },
+  {
+   "id": "T6A02",
+   "question": "What type of component is often used as an adjustable volume control?",
+   "answer": "Potentiometer",
+   "figure": null
+  },
+  {
+   "id": "T6A03",
+   "question": "What electrical parameter is controlled by a potentiometer?",
+   "answer": "Resistance",
+   "figure": null
+  },
+  {
+   "id": "T6A04",
+   "question": "What electrical component stores energy in an electric field?",
+   "answer": "Capacitor",
+   "figure": null
+  },
+  {
+   "id": "T6A05",
+   "question": "What type of electrical component consists of conductive surfaces separated by an insulator?",
+   "answer": "Capacitor",
+   "figure": null
+  },
+  {
+   "id": "T6A06",
+   "question": "What type of electrical component stores energy in a magnetic field?",
+   "answer": "Inductor",
+   "figure": null
+  },
+  {
+   "id": "T6A07",
+   "question": "What electrical component is typically constructed as a coil of wire?",
+   "answer": "Inductor",
+   "figure": null
+  },
+  {
+   "id": "T6A08",
+   "question": "What is the function of an SPDT switch?",
+   "answer": "A single circuit is switched between one of two other circuits",
+   "figure": null
+  },
+  {
+   "id": "T6A09",
+   "question": "What type of switch is represented by component 3 in figure T-2?",
+   "answer": "Single-pole single-throw",
+   "figure": "T-2"
+  },
+  {
+   "id": "T6A10",
+   "question": "Which of the following battery chemistries is rechargeable?",
+   "answer": "All these choices are correct",
+   "figure": null
+  },
+  {
+   "id": "T6A11",
+   "question": "Which of the following battery chemistries is not rechargeable?",
+   "answer": "Carbon-zinc",
+   "figure": null
+  },
+  {
+   "id": "T6B01",
+   "question": "Which is true about forward voltage drop in a diode?",
+   "answer": "It is lower in some diode types than in others",
+   "figure": null
+  },
+  {
+   "id": "T6B02",
+   "question": "What electronic component allows current to flow in only one direction?",
+   "answer": "Diode",
+   "figure": null
+  },
+  {
+   "id": "T6B03",
+   "question": "Which of these components can be used as an electronic switch?",
+   "answer": "Transistor",
+   "figure": null
+  },
+  {
+   "id": "T6B04",
+   "question": "Which of the following components can consist of three regions of semiconductor material?",
+   "answer": "Transistor",
+   "figure": null
+  },
+  {
+   "id": "T6B05",
+   "question": "What type of transistor has a gate, drain, and source?",
+   "answer": "Field-effect",
+   "figure": null
+  },
+  {
+   "id": "T6B06",
+   "question": "How is the cathode lead of a semiconductor diode often marked on the package?",
+   "answer": "With a stripe",
+   "figure": null
+  },
+  {
+   "id": "T6B07",
+   "question": "What causes a light-emitting diode (LED) to emit light?",
+   "answer": "Forward current",
+   "figure": null
+  },
+  {
+   "id": "T6B08",
+   "question": "What does the abbreviation FET stand for?",
+   "answer": "Field Effect Transistor",
+   "figure": null
+  },
+  {
+   "id": "T6B09",
+   "question": "What are the names for the electrodes of a diode?",
+   "answer": "Anode and cathode",
+   "figure": null
+  },
+  {
+   "id": "T6B10",
+   "question": "Which of the following can provide power gain?",
+   "answer": "Transistor",
+   "figure": null
+  },
+  {
+   "id": "T6B11",
+   "question": "What does the term gain mean in amplifiers?",
+   "answer": "All these choices are correct",
+   "figure": null
+  },
+  {
+   "id": "T6B12",
+   "question": "What are the names of the electrodes of a bipolar junction transistor?",
+   "answer": "Emitter, base, collector",
+   "figure": null
+  },
+  {
+   "id": "T6C01",
+   "question": "What is an electrical diagram using standard component symbols called?",
+   "answer": "Schematic",
+   "figure": null
+  },
+  {
+   "id": "T6C02",
+   "question": "What is component 1 in figure T-1?",
+   "answer": "Resistor",
+   "figure": "T-1"
+  },
+  {
+   "id": "T6C03",
+   "question": "What is component 2 in figure T-1?",
+   "answer": "Transistor",
+   "figure": "T-1"
+  },
+  {
+   "id": "T6C04",
+   "question": "What is component 3 in figure T-1?",
+   "answer": "Lamp",
+   "figure": "T-1"
+  },
+  {
+   "id": "T6C05",
+   "question": "What is component 4 in figure T-1?",
+   "answer": "Battery",
+   "figure": "T-1"
+  },
+  {
+   "id": "T6C06",
+   "question": "What is component 6 in figure T-2?",
+   "answer": "Capacitor",
+   "figure": "T-2"
+  },
+  {
+   "id": "T6C07",
+   "question": "What is component 8 in figure T-2?",
+   "answer": "Light emitting diode",
+   "figure": "T-2"
+  },
+  {
+   "id": "T6C08",
+   "question": "What is component 9 in figure T-2?",
+   "answer": "Variable resistor",
+   "figure": "T-2"
+  },
+  {
+   "id": "T6C09",
+   "question": "What is component 4 in figure T-2?",
+   "answer": "Transformer",
+   "figure": "T-2"
+  },
+  {
+   "id": "T6C10",
+   "question": "What is component 3 in figure T-3?",
+   "answer": "Variable inductor",
+   "figure": "T-3"
+  },
+  {
+   "id": "T6C11",
+   "question": "What is component 4 in figure T-3?",
+   "answer": "Antenna",
+   "figure": "T-3"
+  },
+  {
+   "id": "T6C12",
+   "question": "Which of the following is accurately represented in electrical schematics?",
+   "answer": "Component connections",
+   "figure": null
+  },
+  {
+   "id": "T6D01",
+   "question": "Which of the following devices or circuits changes an alternating current into a varying direct current signal?",
+   "answer": "Rectifier",
+   "figure": null
+  },
+  {
+   "id": "T6D02",
+   "question": "What is a relay?",
+   "answer": "An electrically-controlled switch",
+   "figure": null
+  },
+  {
+   "id": "T6D03",
+   "question": "Which of the following is a reason to use shielded wire?",
+   "answer": "To prevent coupling of unwanted signals to or from the wire",
+   "figure": null
+  },
+  {
+   "id": "T6D04",
+   "question": "Which of the following displays an electrical quantity as a numeric value?",
+   "answer": "Meter",
+   "figure": null
+  },
+  {
+   "id": "T6D05",
+   "question": "What type of circuit controls the amount of voltage from a power supply?",
+   "answer": "Regulator",
+   "figure": null
+  },
+  {
+   "id": "T6D06",
+   "question": "What component changes 120 V AC power to a lower AC voltage for other uses?",
+   "answer": "Transformer",
+   "figure": null
+  },
+  {
+   "id": "T6D07",
+   "question": "Which of the following is commonly used as a visual indicator?",
+   "answer": "LED",
+   "figure": null
+  },
+  {
+   "id": "T6D08",
+   "question": "Which of the following is combined with an inductor to make a resonant circuit?",
+   "answer": "Capacitor",
+   "figure": null
+  },
+  {
+   "id": "T6D09",
+   "question": "What is the name of a device that combines several semiconductors and other components into one package?",
+   "answer": "Integrated circuit",
+   "figure": null
+  },
+  {
+   "id": "T6D10",
+   "question": "What is the function of component 2 in figure T-1?",
+   "answer": "Control the flow of current",
+   "figure": "T-1"
+  },
+  {
+   "id": "T6D11",
+   "question": "Which of the following is a resonant or tuned circuit?",
+   "answer": "An inductor and a capacitor in series or parallel",
+   "figure": null
+  },
+  {
+   "id": "T7A01",
+   "question": "Which term describes the ability of a receiver to detect the presence of a signal?",
+   "answer": "Sensitivity",
+   "figure": null
+  },
+  {
+   "id": "T7A02",
+   "question": "What is a transceiver?",
+   "answer": "A device that combines a receiver and transmitter",
+   "figure": null
+  },
+  {
+   "id": "T7A03",
+   "question": "Which of the following is used to convert a signal from one frequency to another?",
+   "answer": "Mixer",
+   "figure": null
+  },
+  {
+   "id": "T7A04",
+   "question": "Which term describes the ability of a receiver to discriminate between multiple signals?",
+   "answer": "Selectivity",
+   "figure": null
+  },
+  {
+   "id": "T7A05",
+   "question": "What is the name of a circuit that generates a signal at a specific frequency?",
+   "answer": "Oscillator",
+   "figure": null
+  },
+  {
+   "id": "T7A06",
+   "question": "What device converts the RF input and output of a transceiver to another band?",
+   "answer": "Transverter",
+   "figure": null
+  },
+  {
+   "id": "T7A07",
+   "question": "What is the function of a transceiver’s PTT input?",
+   "answer": "Switches transceiver from receive to transmit when grounded",
+   "figure": null
+  },
+  {
+   "id": "T7A08",
+   "question": "Which of the following describes combining speech with an RF carrier signal?",
+   "answer": "Modulation",
+   "figure": null
+  },
+  {
+   "id": "T7A09",
+   "question": "What is the function of the switch which selects either SSB or CW-FM on some VHF power amplifiers?",
+   "answer": "Set the amplifier for proper operation in the selected mode",
+   "figure": null
+  },
+  {
+   "id": "T7A10",
+   "question": "What can be added to the output of a transceiver to increase the transmitted output power?",
+   "answer": "An RF power amplifier",
+   "figure": null
+  },
+  {
+   "id": "T7A11",
+   "question": "What is the function of the Variable Frequency Oscillator (VFO) circuit in a transceiver?",
+   "answer": "Set the receive and transmit frequency",
+   "figure": null
+  },
+  {
+   "id": "T7B01",
+   "question": "What can you do if you are told your FM handheld or mobile transceiver is over-deviating?",
+   "answer": "Talk farther away from the microphone",
+   "figure": null
+  },
+  {
+   "id": "T7B02",
+   "question": "What would cause a broadcast AM or FM radio to receive an amateur radio transmission unintentionally?",
+   "answer": "The receiver is unable to reject strong signals outside the AM or FM band",
+   "figure": null
+  },
+  {
+   "id": "T7B03",
+   "question": "Which of the following can cause radio frequency interference?",
+   "answer": "All these choices are correct",
+   "figure": null
+  },
+  {
+   "id": "T7B04",
+   "question": "Which of the following might be the cause of low RF power output from a solid-state transceiver?",
+   "answer": "High SWR",
+   "figure": null
+  },
+  {
+   "id": "T7B05",
+   "question": "Which of the following might reduce interference by an amateur station to a non-amateur over-the-air radio receiver?",
+   "answer": "Block the amateur signal with a filter at the antenna input of the affected receiver",
+   "figure": null
+  },
+  {
+   "id": "T7B06",
+   "question": "Which of the following actions should you take if a neighbor tells you that your station’s transmissions are interfering with their radio or TV reception?",
+   "answer": "Make sure that your station is functioning properly and that it does not cause interference to your own radio or television when it is tuned to the same channel",
+   "figure": null
+  },
+  {
+   "id": "T7B07",
+   "question": "Which of the following can reduce interference to a 2-meter band transceiver from a nearby commercial FM station?",
+   "answer": "Installing a band-reject filter",
+   "figure": null
+  },
+  {
+   "id": "T7B08",
+   "question": "What should you do if something in a neighbor’s home is causing harmful interference to your amateur station?",
+   "answer": "All these choices are correct",
+   "figure": null
+  },
+  {
+   "id": "T7B09",
+   "question": "What should be the first step to resolve non-fiber optic cable TV interference caused by your amateur radio transmission?",
+   "answer": "Be sure all TV feed line coaxial connectors are installed properly",
+   "figure": null
+  },
+  {
+   "id": "T7B10",
+   "question": "What might be a problem if you receive a report that your audio signal through an FM repeater is distorted or unintelligible?",
+   "answer": "All these choices are correct",
+   "figure": null
+  },
+  {
+   "id": "T7B11",
+   "question": "Which of the following can eliminate distorted voice transmissions?",
+   "answer": "Adding a clip-on ferrite “choke” to the microphone cable to prevent the transmitted signal from feeding back into the transmitter",
+   "figure": null
+  },
+  {
+   "id": "T7C01",
+   "question": "What is the primary purpose of a dummy load?",
+   "answer": "To prevent transmitting signals over the air when making tests",
+   "figure": null
+  },
+  {
+   "id": "T7C02",
+   "question": "Which of the following is used to determine if an antenna is resonant at the desired operating frequency?",
+   "answer": "An antenna analyzer",
+   "figure": null
+  },
+  {
+   "id": "T7C03",
+   "question": "What does a typical RF dummy load consist of?",
+   "answer": "A 50-ohm non-inductive resistor mounted on a heat sink",
+   "figure": null
+  },
+  {
+   "id": "T7C04",
+   "question": "What reading on an SWR meter indicates a perfect impedance match between the antenna and the feed line?",
+   "answer": "1:1",
+   "figure": null
+  },
+  {
+   "id": "T7C05",
+   "question": "Why do most solid-state transmitters reduce output power as SWR increases beyond a certain level?",
+   "answer": "To protect the RF output amplifier transistors",
+   "figure": null
+  },
+  {
+   "id": "T7C06",
+   "question": "What does an SWR reading of 4:1 indicate?",
+   "answer": "Impedance mismatch",
+   "figure": null
+  },
+  {
+   "id": "T7C07",
+   "question": "What happens to power lost in a feed line?",
+   "answer": "It is converted into heat",
+   "figure": null
+  },
+  {
+   "id": "T7C08",
+   "question": "Which instrument can be used to determine SWR?",
+   "answer": "Directional wattmeter",
+   "figure": null
+  },
+  {
+   "id": "T7C09",
+   "question": "Which of the following causes failure of coaxial cables?",
+   "answer": "Moisture contamination",
+   "figure": null
+  },
+  {
+   "id": "T7C10",
+   "question": "Why should the outer jacket of coaxial cable be resistant to ultraviolet light?",
+   "answer": "Ultraviolet light can damage the jacket and allow water to enter the cable",
+   "figure": null
+  },
+  {
+   "id": "T7C11",
+   "question": "What is an advantage of foam-dielectric versus solid-dielectric coaxial cable?",
+   "answer": "It has less loss per foot",
+   "figure": null
+  },
+  {
+   "id": "T7D01",
+   "question": "Which instrument would you use to measure electric potential?",
+   "answer": "A voltmeter",
+   "figure": null
+  },
+  {
+   "id": "T7D02",
+   "question": "How is a voltmeter connected to a component to measure applied voltage?",
+   "answer": "In parallel",
+   "figure": null
+  },
+  {
+   "id": "T7D03",
+   "question": "When configured to measure current, how is a multimeter connected to a component?",
+   "answer": "In series",
+   "figure": null
+  },
+  {
+   "id": "T7D04",
+   "question": "Which instrument is used to measure electric current?",
+   "answer": "An ammeter",
+   "figure": null
+  },
+  {
+   "id": "T7D05",
+   "question": "How does an ohmmeter measure the resistance of a circuit or component?",
+   "answer": "By applying a small current and measuring the resulting voltage",
+   "figure": null
+  },
+  {
+   "id": "T7D06",
+   "question": "Which of the following can damage a multimeter?",
+   "answer": "Attempting to measure voltage when using the resistance setting",
+   "figure": null
+  },
+  {
+   "id": "T7D07",
+   "question": "Which of the following measurements are made using a multimeter?",
+   "answer": "Voltage and resistance",
+   "figure": null
+  },
+  {
+   "id": "T7D08",
+   "question": "Which of the following types of solder should not be used for radio and electronic applications?",
+   "answer": "Acid-core solder",
+   "figure": null
+  },
+  {
+   "id": "T7D09",
+   "question": "What is the characteristic appearance of a cold tin-lead solder joint?",
+   "answer": "A rough or lumpy surface",
+   "figure": null
+  },
+  {
+   "id": "T7D10",
+   "question": "What reading indicates that an ohmmeter is connected across a large, discharged capacitor?",
+   "answer": "Increasing resistance with time",
+   "figure": null
+  },
+  {
+   "id": "T7D11",
+   "question": "Which of the following precautions should be taken when measuring in-circuit resistance with an ohmmeter?",
+   "answer": "Ensure that the circuit is not powered",
+   "figure": null
+  },
+  {
+   "id": "T8A01",
+   "question": "Which of the following is a form of amplitude modulation?",
+   "answer": "Single sideband",
+   "figure": null
+  },
+  {
+   "id": "T8A02",
+   "question": "What type of modulation is commonly used for VHF packet radio transmissions?",
+   "answer": "FM or PM",
+   "figure": null
+  },
+  {
+   "id": "T8A03",
+   "question": "Which type of voice mode is often used for long-distance (weak signal) contacts on the VHF and UHF bands?",
+   "answer": "SSB",
+   "figure": null
+  },
+  {
+   "id": "T8A04",
+   "question": "Which type of modulation is commonly used for VHF and UHF voice repeaters?",
+   "answer": "FM or PM",
+   "figure": null
+  },
+  {
+   "id": "T8A05",
+   "question": "Which of the following signal types has the narrowest bandwidth?",
+   "answer": "CW",
+   "figure": null
+  },
+  {
+   "id": "T8A06",
+   "question": "Which sideband is normally used for 10-meter HF, VHF, and UHF single-sideband communications?",
+   "answer": "Upper sideband",
+   "figure": null
+  },
+  {
+   "id": "T8A07",
+   "question": "What is one characteristic of single sideband (SSB) compared to FM?",
+   "answer": "SSB signals have narrower bandwidth",
+   "figure": null
+  },
+  {
+   "id": "T8A08",
+   "question": "What is the approximate bandwidth of a typical single sideband (SSB) voice signal?",
+   "answer": "3 kHz",
+   "figure": null
+  },
+  {
+   "id": "T8A09",
+   "question": "What is the approximate bandwidth of an FM voice signal on VHF repeaters?",
+   "answer": "Between 10 and 15 kHz",
+   "figure": null
+  },
+  {
+   "id": "T8A10",
+   "question": "What is the approximate bandwidth of AM fast-scan TV transmissions?",
+   "answer": "About 6 MHz",
+   "figure": null
+  },
+  {
+   "id": "T8A11",
+   "question": "What is the approximate bandwidth required to transmit a CW signal?",
+   "answer": "150 Hz",
+   "figure": null
+  },
+  {
+   "id": "T8A12",
+   "question": "Which of the following is a disadvantage of FM compared with single sideband?",
+   "answer": "Only one signal can be received at a time",
+   "figure": null
+  },
+  {
+   "id": "T8B01",
+   "question": "What telemetry information is typically transmitted by satellite beacons?",
+   "answer": "Health and status of the satellite",
+   "figure": null
+  },
+  {
+   "id": "T8B02",
+   "question": "What is the impact of using excessive effective radiated power on a satellite uplink?",
+   "answer": "Blocking access by other users",
+   "figure": null
+  },
+  {
+   "id": "T8B03",
+   "question": "Which of the following are provided by satellite tracking programs?",
+   "answer": "All these choices are correct",
+   "figure": null
+  },
+  {
+   "id": "T8B04",
+   "question": "What mode of transmission is commonly used by amateur radio satellites?",
+   "answer": "All these choices are correct",
+   "figure": null
+  },
+  {
+   "id": "T8B05",
+   "question": "What is a satellite beacon?",
+   "answer": "A transmission from a satellite that contains status information",
+   "figure": null
+  },
+  {
+   "id": "T8B06",
+   "question": "Which of the following are inputs to a satellite tracking program?",
+   "answer": "The Keplerian elements",
+   "figure": null
+  },
+  {
+   "id": "T8B07",
+   "question": "What is Doppler shift in reference to satellite communications?",
+   "answer": "An observed change in signal frequency caused by relative motion between the satellite and Earth station",
+   "figure": null
+  },
+  {
+   "id": "T8B08",
+   "question": "What does it mean if a satellite is operating in U/V mode?",
+   "answer": "The satellite uplink is in the 70-centimeter band and the downlink is in the 2-meter band",
+   "figure": null
+  },
+  {
+   "id": "T8B09",
+   "question": "What causes spin fading of satellite signals?",
+   "answer": "Rotation of the satellite and its antennas",
+   "figure": null
+  },
+  {
+   "id": "T8B10",
+   "question": "What does the term LEO mean in reference to communication satellites?",
+   "answer": "Low Earth Orbit, which has a period of around 100 minutes",
+   "figure": null
+  },
+  {
+   "id": "T8B11",
+   "question": "Who is permitted to receive telemetry from an amateur radio satellite?",
+   "answer": "Anyone",
+   "figure": null
+  },
+  {
+   "id": "T8B12",
+   "question": "Which of the following is a way to determine whether your satellite uplink power into a linear transponder satellite is neither too low nor too high?",
+   "answer": "Your signal strength on the downlink should be about the same as the beacon",
+   "figure": null
+  },
+  {
+   "id": "T8C01",
+   "question": "Which of the following methods is used to locate sources of noise interference or jamming?",
+   "answer": "Radio direction finding",
+   "figure": null
+  },
+  {
+   "id": "T8C02",
+   "question": "Which of these items would be useful for a hidden transmitter hunt?",
+   "answer": "A directional antenna",
+   "figure": null
+  },
+  {
+   "id": "T8C03",
+   "question": "What operating activity involves contacting as many stations as possible during a specified period?",
+   "answer": "Contesting",
+   "figure": null
+  },
+  {
+   "id": "T8C04",
+   "question": "Which of the following is good practice when contacting another station in a contest?",
+   "answer": "Sending only the minimum information needed for proper identification and the contest exchange",
+   "figure": null
+  },
+  {
+   "id": "T8C05",
+   "question": "What is a grid locator?",
+   "answer": "A letter-number designator assigned to a geographic location",
+   "figure": null
+  },
+  {
+   "id": "T8C06",
+   "question": "How is over the air access to Internet Radio Linking Project (IRLP) nodes accomplished?",
+   "answer": "By using Dual-Tone Multi-Frequency (DTMF) signals",
+   "figure": null
+  },
+  {
+   "id": "T8C07",
+   "question": "What is Voice Over Internet Protocol (VoIP)?",
+   "answer": "A method of delivering voice communications over the internet using digital techniques",
+   "figure": null
+  },
+  {
+   "id": "T8C08",
+   "question": "What is the Internet Radio Linking Project (IRLP)?",
+   "answer": "A technique to connect amateur radio systems, such as repeaters, via the internet",
+   "figure": null
+  },
+  {
+   "id": "T8C09",
+   "question": "Which of the following protocols enables an amateur station to transmit through a repeater without using a radio to initiate the transmission?",
+   "answer": "EchoLink",
+   "figure": null
+  },
+  {
+   "id": "T8C10",
+   "question": "What is required before using the EchoLink system?",
+   "answer": "Register your call sign and provide proof of license",
+   "figure": null
+  },
+  {
+   "id": "T8C11",
+   "question": "What is an amateur radio station that connects other amateur stations to the internet?",
+   "answer": "A gateway",
+   "figure": null
+  },
+  {
+   "id": "T8D01",
+   "question": "Which of the following is a digital communications mode?",
+   "answer": "All these choices are correct",
+   "figure": null
+  },
+  {
+   "id": "T8D02",
+   "question": "What is FT8?",
+   "answer": "A digital mode capable of low signal-to-noise operation",
+   "figure": null
+  },
+  {
+   "id": "T8D03",
+   "question": "What kind of data can be transmitted by APRS?",
+   "answer": "All these choices are correct",
+   "figure": null
+  },
+  {
+   "id": "T8D04",
+   "question": "What is meant by the term \"NTSC?\"",
+   "answer": "An analog fast-scan color TV signal",
+   "figure": null
+  },
+  {
+   "id": "T8D05",
+   "question": "Which of the following is an application of APRS?",
+   "answer": "Providing real-time tactical digital communications in conjunction with a map showing the locations of stations",
+   "figure": null
+  },
+  {
+   "id": "T8D06",
+   "question": "What does the abbreviation \"PSK\" mean?",
+   "answer": "Phase Shift Keying",
+   "figure": null
+  },
+  {
+   "id": "T8D07",
+   "question": "Which of the following describes DMR?",
+   "answer": "A technique for time-multiplexing two digital voice signals on a single 12.5 kHz repeater channel",
+   "figure": null
+  },
+  {
+   "id": "T8D08",
+   "question": "Which of the following is included in packet radio transmissions?",
+   "answer": "All these choices are correct",
+   "figure": null
+  },
+  {
+   "id": "T8D09",
+   "question": "What is CW?",
+   "answer": "Another name for a Morse code transmission",
+   "figure": null
+  },
+  {
+   "id": "T8D10",
+   "question": "Which of the following operating activities is supported by digital mode software in the WSJT-X software suite?",
+   "answer": "All these choices are correct",
+   "figure": null
+  },
+  {
+   "id": "T8D11",
+   "question": "What is the role of ARQ in a transmission system?",
+   "answer": "An error correction method in which the receiving station detects errors and sends a request for retransmission",
+   "figure": null
+  },
+  {
+   "id": "T8D12",
+   "question": "Which of the following best describes an amateur radio mesh network?",
+   "answer": "An amateur-radio data network using commercial Wi-Fi equipment with modified firmware",
+   "figure": null
+  },
+  {
+   "id": "T9A01",
+   "question": "What is a beam antenna?",
+   "answer": "An antenna that concentrates signals in one direction",
+   "figure": null
+  },
+  {
+   "id": "T9A02",
+   "question": "Which of the following describes a type of antenna loading?",
+   "answer": "Electrically lengthening by inserting inductors in radiating elements",
+   "figure": null
+  },
+  {
+   "id": "T9A03",
+   "question": "How is the polarization of an antenna described?",
+   "answer": "By the orientation of the electric field",
+   "figure": null
+  },
+  {
+   "id": "T9A04",
+   "question": "What is a disadvantage of a handheld radio transceiver’s short flexible antenna compared to a full-sized quarter-wave antenna?",
+   "answer": "It has low efficiency",
+   "figure": null
+  },
+  {
+   "id": "T9A05",
+   "question": "Which of the following increases the resonant frequency of a dipole antenna?",
+   "answer": "Shortening it",
+   "figure": null
+  },
+  {
+   "id": "T9A06",
+   "question": "Which of the following types of antennas offers the greatest gain?",
+   "answer": "Yagi",
+   "figure": null
+  },
+  {
+   "id": "T9A07",
+   "question": "What is a potential drawback of using a handheld VHF transceiver inside a vehicle that lacks an externally mounted antenna?",
+   "answer": "Signal strength is reduced due to the shielding effect of the vehicle",
+   "figure": null
+  },
+  {
+   "id": "T9A08",
+   "question": "Why is a 19-inch-long vertical antenna often used on 2 meters?",
+   "answer": "It is a resonant quarter-wave",
+   "figure": null
+  },
+  {
+   "id": "T9A09",
+   "question": "What is an advantage of a 5/8-wavelength whip antenna for VHF or UHF mobile service compared to a 1/4-wave antenna?",
+   "answer": "It has more gain",
+   "figure": null
+  },
+  {
+   "id": "T9A10",
+   "question": "In which direction does a half-wave dipole antenna radiate the strongest signal?",
+   "answer": "Broadside to the antenna",
+   "figure": null
+  },
+  {
+   "id": "T9A11",
+   "question": "What is antenna gain?",
+   "answer": "The increase in signal strength in a specified direction compared to a reference antenna",
+   "figure": null
+  },
+  {
+   "id": "T9B01",
+   "question": "Which of the following connectors should be carefully taped for weather protection when used outdoors?",
+   "answer": "All these choices are correct",
+   "figure": null
+  },
+  {
+   "id": "T9B02",
+   "question": "What is the most common impedance of coaxial cables used in amateur radio?",
+   "answer": "50 ohms",
+   "figure": null
+  },
+  {
+   "id": "T9B03",
+   "question": "Why is coaxial cable the most common feed line for amateur radio antenna systems?",
+   "answer": "It is easy to use and requires few special installation considerations",
+   "figure": null
+  },
+  {
+   "id": "T9B04",
+   "question": "What is the major function of an antenna tuner (antenna coupler)?",
+   "answer": "It matches the antenna system impedance to the transceiver's output impedance",
+   "figure": null
+  },
+  {
+   "id": "T9B05",
+   "question": "What happens as the frequency of a signal in coaxial cable is increased?",
+   "answer": "The loss increases",
+   "figure": null
+  },
+  {
+   "id": "T9B06",
+   "question": "Which of the following connector types is most suitable as an RF connector for frequencies above 400 MHz?",
+   "answer": "Type N",
+   "figure": null
+  },
+  {
+   "id": "T9B07",
+   "question": "Which of the following is true of PL-259 type coax connectors?",
+   "answer": "They are commonly used at HF and VHF frequencies",
+   "figure": null
+  },
+  {
+   "id": "T9B08",
+   "question": "Which of the following is a source of loss in coaxial feed line?",
+   "answer": "All these choices are correct",
+   "figure": null
+  },
+  {
+   "id": "T9B09",
+   "question": "What can cause erratic changes in SWR?",
+   "answer": "Loose connection in the antenna or feed line",
+   "figure": null
+  },
+  {
+   "id": "T9B10",
+   "question": "What is the electrical difference between RG-58 and RG-213 coaxial cable?",
+   "answer": "RG-213 cable has less loss at a given frequency",
+   "figure": null
+  },
+  {
+   "id": "T9B11",
+   "question": "Which of the following types of feed line has the lowest loss?",
+   "answer": "Air-insulated hardline",
+   "figure": null
+  },
+  {
+   "id": "T9B12",
+   "question": "What is standing wave ratio (SWR)?",
+   "answer": "A measure of how well a load is matched to a transmission line",
+   "figure": null
+  },
+  {
+   "id": "T0A01",
+   "question": "Which of the following is a safety hazard of a 12-volt storage battery that lacks internal protection circuitry?",
+   "answer": "Shorting the terminals can cause burns, fire, or an explosion",
+   "figure": null
+  },
+  {
+   "id": "T0A02",
+   "question": "What health hazard is posed by electrical current flowing through the body?",
+   "answer": "All these choices are correct",
+   "figure": null
+  },
+  {
+   "id": "T0A03",
+   "question": "In the United States, what circuit does black wire insulation indicate in a three-wire 120 V AC cable?",
+   "answer": "Hot",
+   "figure": null
+  },
+  {
+   "id": "T0A04",
+   "question": "What is the purpose of a fuse in an electrical circuit?",
+   "answer": "To remove power in case of an overload",
+   "figure": null
+  },
+  {
+   "id": "T0A05",
+   "question": "Why should a 5-ampere fuse never be replaced with a 20-ampere fuse?",
+   "answer": "Excessive current could cause a fire",
+   "figure": null
+  },
+  {
+   "id": "T0A06",
+   "question": "What is a good way to guard against electrical shock at your station?",
+   "answer": "All these choices are correct",
+   "figure": null
+  },
+  {
+   "id": "T0A07",
+   "question": "Where should a lightning arrester be installed in a coaxial feed line?",
+   "answer": "On a grounded panel near where feed lines enter the building",
+   "figure": null
+  },
+  {
+   "id": "T0A08",
+   "question": "Where should a fuse or circuit breaker be installed in a 120V AC power circuit?",
+   "answer": "In series with the hot conductor only",
+   "figure": null
+  },
+  {
+   "id": "T0A09",
+   "question": "What should be done to all external ground rods or earth connections?",
+   "answer": "Bond them together with heavy wire or conductive strap",
+   "figure": null
+  },
+  {
+   "id": "T0A10",
+   "question": "What hazard exists when rapidly charging or discharging an unprotected battery?",
+   "answer": "Overheating or out-gassing",
+   "figure": null
+  },
+  {
+   "id": "T0A11",
+   "question": "What hazard exists in a power supply immediately after turning it off?",
+   "answer": "Charge stored in filter capacitors",
+   "figure": null
+  },
+  {
+   "id": "T0A12",
+   "question": "Which of the following precautions should be taken when measuring high voltages with a voltmeter?",
+   "answer": "Ensure that the voltmeter and its leads are rated for use at the voltages being measured",
+   "figure": null
+  },
+  {
+   "id": "T0B01",
+   "question": "Which of the following is good practice when installing ground wires on a tower for lightning protection?",
+   "answer": "Ensure that connections are short and direct",
+   "figure": null
+  },
+  {
+   "id": "T0B02",
+   "question": "What is required when climbing an antenna tower?",
+   "answer": "All these choices are correct",
+   "figure": null
+  },
+  {
+   "id": "T0B03",
+   "question": "Under what circumstances is it safe to climb a tower without a helper or observer?",
+   "answer": "Never",
+   "figure": null
+  },
+  {
+   "id": "T0B04",
+   "question": "Which of the following is an important safety precaution to observe when putting up an antenna tower?",
+   "answer": "Look for and stay clear of any overhead electrical wires",
+   "figure": null
+  },
+  {
+   "id": "T0B05",
+   "question": "What is the purpose of a safety wire through a turnbuckle used to tension guy lines?",
+   "answer": "Prevent loosening of the turnbuckle from vibration",
+   "figure": null
+  },
+  {
+   "id": "T0B06",
+   "question": "What is the minimum safe distance from a power line to allow when installing an antenna?",
+   "answer": "Enough so that if the antenna falls, no part of it can come within 10 feet of the power wires",
+   "figure": null
+  },
+  {
+   "id": "T0B07",
+   "question": "Which of the following is an important safety rule to remember when using a crank-up tower?",
+   "answer": "This type of tower must not be climbed unless it is retracted, or mechanical safety locking devices have been installed",
+   "figure": null
+  },
+  {
+   "id": "T0B08",
+   "question": "Which is a proper grounding method for a tower?",
+   "answer": "Separate eight-foot ground rods for each tower leg, bonded to the tower and each other",
+   "figure": null
+  },
+  {
+   "id": "T0B09",
+   "question": "Why should you avoid attaching an antenna to a utility pole?",
+   "answer": "The antenna could contact high-voltage power lines",
+   "figure": null
+  },
+  {
+   "id": "T0B10",
+   "question": "Which of the following is true when installing grounding conductors used for lightning protection?",
+   "answer": "Sharp bends must be avoided",
+   "figure": null
+  },
+  {
+   "id": "T0B11",
+   "question": "Which of the following establishes grounding requirements for an amateur radio tower or antenna?",
+   "answer": "Local electrical codes",
+   "figure": null
+  },
+  {
+   "id": "T0C01",
+   "question": "What type of radiation are radio signals?",
+   "answer": "Non-ionizing radiation",
+   "figure": null
+  },
+  {
+   "id": "T0C02",
+   "question": "Which of the following bands has the lowest maximum permissible exposure for RF safety?",
+   "answer": "50 MHz",
+   "figure": null
+  },
+  {
+   "id": "T0C03",
+   "question": "How does the allowable power density for RF safety change if duty cycle changes from 100 percent to 50 percent?",
+   "answer": "It increases by a factor of 2",
+   "figure": null
+  },
+  {
+   "id": "T0C04",
+   "question": "What factors affect the RF exposure of people near an amateur station antenna?",
+   "answer": "All these choices are correct",
+   "figure": null
+  },
+  {
+   "id": "T0C05",
+   "question": "Why do exposure limits vary with frequency?",
+   "answer": "The human body absorbs more RF energy at some frequencies than at others",
+   "figure": null
+  },
+  {
+   "id": "T0C06",
+   "question": "Which of the following is an acceptable method to determine whether your station complies with FCC RF exposure regulations?",
+   "answer": "All these choices are correct",
+   "figure": null
+  },
+  {
+   "id": "T0C07",
+   "question": "What hazard is created by touching an antenna during a transmission?",
+   "answer": "RF burn to skin",
+   "figure": null
+  },
+  {
+   "id": "T0C08",
+   "question": "Which of the following actions can reduce exposure to RF radiation?",
+   "answer": "Relocate antennas",
+   "figure": null
+  },
+  {
+   "id": "T0C09",
+   "question": "How can you make sure your station stays in compliance with RF safety regulations?",
+   "answer": "By re-evaluating the station whenever an item in the transmitter or antenna system is changed",
+   "figure": null
+  },
+  {
+   "id": "T0C10",
+   "question": "Why is duty cycle one of the factors used to determine safe RF radiation exposure levels?",
+   "answer": "It affects the average exposure to radiation",
+   "figure": null
+  },
+  {
+   "id": "T0C11",
+   "question": "What is the definition of duty cycle during the averaging time for RF exposure?",
+   "answer": "The percentage of time that a transmitter is transmitting",
+   "figure": null
+  },
+  {
+   "id": "T0C12",
+   "question": "How does RF radiation differ from ionizing radiation (radioactivity)?",
+   "answer": "RF radiation does not have sufficient energy to cause chemical changes in cells and damage DNA",
+   "figure": null
+  },
+  {
+   "id": "T0C13",
+   "question": "Who is responsible for ensuring that no person is exposed to RF energy above the FCC exposure limits?",
+   "answer": "The station licensee",
+   "figure": null
+  }
+ ]
+}

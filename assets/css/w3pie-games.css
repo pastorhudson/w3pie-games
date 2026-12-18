@@ -1,0 +1,65 @@
+/* W3PIE Games: shared look for every game. Themes can override these variables. */
+.w3pie-game,
+.w3pie-archive {
+	--w3pie-ink: currentColor;
+	--w3pie-line: #1d2327;
+	--w3pie-paper: #ffffff;
+	--w3pie-accent: #1f5fa8;
+	--w3pie-word: #dbe9f8;
+	--w3pie-active: #ffd84d;
+	--w3pie-wrong: #c62828;
+	--w3pie-revealed: #6a1b9a;
+	--w3pie-good: #2e7d32;
+	--w3pie-technician: #2e7d32;
+	--w3pie-general: #1f5fa8;
+	--w3pie-extra: #8e2430;
+}
+
+.w3pie-badge {
+	display: inline-block;
+	padding: 0.15em 0.6em;
+	border-radius: 999px;
+	color: #fff;
+	background: var(--w3pie-accent);
+	font-size: 0.85em;
+	font-weight: 600;
+	letter-spacing: 0.02em;
+	line-height: 1.6;
+	white-space: nowrap;
+}
+
+.w3pie-badge--technician { background: var(--w3pie-technician); }
+.w3pie-badge--general { background: var(--w3pie-general); }
+.w3pie-badge--extra { background: var(--w3pie-extra); }
+
+.w3pie-button {
+	appearance: none;
+	border: 1px solid var(--w3pie-line);
+	border-radius: 4px;
+	background: var(--w3pie-paper);
+	color: var(--w3pie-line);
+	padding: 0.45em 0.9em;
+	font: inherit;
+	font-size: 0.9em;
+	cursor: pointer;
+	min-height: 2.5em;
+}
+
+.w3pie-button:hover,
+.w3pie-button:focus-visible {
+	background: var(--w3pie-word);
+}
+
+.w3pie-button--quiet {
+	border-color: transparent;
+	text-decoration: underline;
+}
+
+.w3pie-archive {
+	list-style: none;
+	padding-left: 0;
+}
+
+.w3pie-archive li {
+	margin: 0.4em 0;
+}

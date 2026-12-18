@@ -1,0 +1,16 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "w3pie/crossword-archive",
+	"version": "0.1.0",
+	"title": "W3PIE Crossword Archive",
+	"category": "widgets",
+	"icon": "list-view",
+	"description": "A list of past weekly crosswords with their levels.",
+	"textdomain": "w3pie-games",
+	"attributes": {
+		"count": { "type": "number", "default": 10 }
+	},
+	"supports": { "html": false },
+	"editorScript": "file:./index.js"
+}
