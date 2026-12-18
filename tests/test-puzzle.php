@@ -67,4 +67,39 @@ return array(
 		$GLOBALS['w3pie_test']['current'] = 0;
 		$GLOBALS['w3pie_test']['can']     = false;
 	},
+
+	'reveal buttons wait until the puzzle week is over' => function () {
+		$tz = wp_timezone();
+		$p  = array( 'weekStart' => '2026-12-14' );
+		$at = function ( $t ) use ( $tz ) {
+			return new DateTimeImmutable( $t, $tz );
+		};
+		T::same( 7 * 86400, Crossword::reveal_wait( $p, $at( '2026-12-14 00:00:00' ) ), 'start of the week' );
+		T::same( 1, Crossword::reveal_wait( $p, $at( '2026-12-20 23:59:59' ) ), 'last second of Sunday' );
+		T::same( 0, Crossword::reveal_wait( $p, $at( '2026-12-21 00:00:00' ) ), 'Monday midnight' );
+		T::same( 0, Crossword::reveal_wait( $p, $at( '2027-03-01 09:00:00' ) ), 'months later' );
+		T::same( 7 * 86400 + 12 * 3600, Crossword::reveal_wait( $p, $at( '2026-12-13 12:00:00' ) ), 'made ahead of its week' );
+		// Clocks go forward on 2026-03-08, so that week is an hour short.
+		T::same( 7 * 86400 - 3600, Crossword::reveal_wait( array( 'weekStart' => '2026-03-02' ), $at( '2026-03-02 00:00:00' ) ), 'daylight saving week' );
+		// Judged in the site's time zone, not UTC.
+		T::same( 0, Crossword::reveal_wait( $p, ( new DateTimeImmutable( '2026-12-21 05:00:00', new DateTimeZone( 'UTC' ) ) )->setTimezone( $tz ) ), 'midnight in New York' );
+		T::same( 0, Crossword::reveal_wait( array(), $at( '2026-12-14 00:00:00' ) ), 'no week stored' );
+	},
+
+	"this week's puzzle hides reveal buttons, past weeks show them" => function () {
+		$GLOBALS['w3pie_test']['posts'][7]['post_status'] = 'publish';
+		$cw      = new Crossword( w3pie_test_bank(), new Settings() );
+		$tz      = wp_timezone();
+		$current = $cw->render( 7, new DateTimeImmutable( '2026-12-18 10:00:00', $tz ) );
+		$past    = $cw->render( 7, new DateTimeImmutable( '2026-12-22 10:00:00', $tz ) );
+		T::ok( false !== strpos( $current, 'data-action="reveal-word" hidden>' ), 'reveal word hidden this week' );
+		T::ok( false !== strpos( $current, 'data-action="reveal-all" hidden>' ), 'reveal puzzle hidden this week' );
+		T::ok( false !== strpos( $current, 'data-action="check-word">' ), 'check word still shown' );
+		T::ok( false !== strpos( $current, 'data-action="clear">' ), 'clear still shown' );
+		T::ok( false !== strpos( $past, 'data-action="reveal-word">' ), 'reveal word shown later' );
+		T::ok( false !== strpos( $past, 'data-action="reveal-all">' ), 'reveal puzzle shown later' );
+		preg_match( '/data-w3pie-crossword="([^"]*)"/', $current, $m );
+		$data = json_decode( html_entity_decode( $m[1], ENT_QUOTES, 'UTF-8' ), true );
+		T::same( 2 * 86400 + 14 * 3600, $data['revealIn'], 'seconds left in the data' );
+	},
 );

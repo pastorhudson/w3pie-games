@@ -2,7 +2,7 @@
  * Front-end tests for the crossword, run in Node with jsdom.
  *
  *   npm install --no-save jsdom     (once, anywhere on NODE_PATH)
- *   node --test tests/js/
+ *   node --test tests/js/*.test.js
  *
  * Needs PHP on the PATH to render the puzzle markup.
  */
@@ -16,12 +16,17 @@ const { execFileSync } = require( 'node:child_process' );
 const { JSDOM } = require( 'jsdom' );
 
 const root = path.resolve( __dirname, '../..' );
-const html = execFileSync( 'php', [ path.join( root, 'tests/render-fixture.php' ) ], { cwd: root } ).toString();
+function render( mode ) {
+	return execFileSync( 'php', [ path.join( root, 'tests/render-fixture.php' ), mode ], { cwd: root } ).toString();
+}
+const pages = { past: render( 'past' ), current: render( 'current' ), ending: render( 'ending' ) };
 const storeJs = fs.readFileSync( path.join( root, 'assets/js/w3pie-games-store.js' ), 'utf8' );
 const viewJs = fs.readFileSync( path.join( root, 'blocks/crossword/view.js' ), 'utf8' );
 
-function page( storage ) {
-	const dom = new JSDOM( '<!doctype html><body>' + html + '</body>', {
+// mode: "past" (default) for an earlier week's puzzle, "current" for this week's,
+// "ending" for this week's with one second left.
+function page( storage, mode ) {
+	const dom = new JSDOM( '<!doctype html><body>' + pages[ mode || 'past' ] + '</body>', {
 		runScripts: 'outside-only',
 		url: 'https://w3pie.test/crossword/',
 	} );
@@ -137,4 +142,38 @@ test( 'arrow keys switch direction at a crossing', () => {
 	cw.setDirection( 'across' );
 	key( w, crossing.input, 'ArrowDown' );
 	assert.strictEqual( cw.dir, 'down' );
+} );
+
+test( 'past weeks show the reveal buttons', () => {
+	const { el, cw } = page();
+	assert.strictEqual( cw.revealLocked, false );
+	assert.strictEqual( el.querySelector( '[data-action="reveal-word"]' ).hidden, false );
+	assert.strictEqual( el.querySelector( '[data-action="reveal-all"]' ).hidden, false );
+} );
+
+test( "this week's puzzle hides the reveal buttons and ignores them", () => {
+	const { w, el, cw } = page( null, 'current' );
+	assert.strictEqual( cw.revealLocked, true );
+	const word = el.querySelector( '[data-action="reveal-word"]' );
+	const all = el.querySelector( '[data-action="reveal-all"]' );
+	assert.strictEqual( word.hidden, true );
+	assert.strictEqual( all.hidden, true );
+	assert.strictEqual( w.getComputedStyle( all ).display, 'none' );
+	assert.strictEqual( el.querySelector( '[data-action="check-word"]' ).hidden, false );
+	assert.strictEqual( el.querySelector( '[data-action="check-all"]' ).hidden, false );
+	assert.strictEqual( el.querySelector( '[data-action="clear"]' ).hidden, false );
+	all.click();
+	assert.strictEqual( el.querySelectorAll( '.is-revealed' ).length, 0 );
+	w.clearTimeout( cw.revealTimer );
+} );
+
+test( 'the reveal buttons appear on an open page when the week ends', async () => {
+	const { el, cw } = page( null, 'ending' );
+	const all = el.querySelector( '[data-action="reveal-all"]' );
+	assert.strictEqual( all.hidden, true );
+	await new Promise( ( r ) => setTimeout( r, 1600 ) );
+	assert.strictEqual( cw.revealLocked, false );
+	assert.strictEqual( all.hidden, false );
+	all.click();
+	assert.ok( el.querySelectorAll( '.is-revealed' ).length > 0 );
 } );

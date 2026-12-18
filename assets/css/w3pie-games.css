@@ -63,3 +63,7 @@
 .w3pie-archive li {
 	margin: 0.4em 0;
 }
+
+.w3pie-game [hidden] {
+	display: none !important;
+}
