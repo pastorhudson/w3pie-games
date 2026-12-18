@@ -24,17 +24,31 @@ There is no build step. The PHP, JavaScript and CSS run as they are.
 
 ## Install
 
-1. On GitHub, use **Code > Download ZIP** on the branch you want.
-2. Unzip it and rename the folder to `w3pie-games`, then zip that folder again.
-   (GitHub names it `w3pie-games-main`; the plugin works either way, but a fixed
-   name keeps updates clean.)
-3. In WordPress go to **Plugins > Add New Plugin > Upload Plugin**, choose the zip
-   and activate **W3PIE Games**.
-4. Go to **Settings > Permalinks** and press **Save Changes** once, so the new
-   `/crossword/` and `/crosswords/` addresses work.
+1. Open the repository's **Releases** page on GitHub
+   (https://github.com/pastorhudson/w3pie-games/releases) and download the
+   newest `w3pie-games-<version>.zip`. Don't unzip it.
+2. In WordPress go to **Plugins > Add New Plugin > Upload Plugin**, choose the zip
+   and activate **W3PIE Games**. To update, upload the newer zip the same way and
+   choose **Replace current with uploaded**.
+3. The first time, go to **Settings > Permalinks** and press **Save Changes** once,
+   so the new `/crossword/` and `/crosswords/` addresses work.
 
-The `tests/` and `tools/` folders are only for development. They do nothing on
-the live site and can be left in or removed from the zip.
+### Release zips
+
+A GitHub Actions workflow (`.github/workflows/release.yml`) builds the zip:
+
+- **Every push to `main`**, including a merged pull request, runs the PHP tests
+  and publishes a release named for the date in New York time, such as
+  `2026.12.18`. A second release on the same day is `2026.12.18.2`. The same
+  version is written into the plugin header inside the zip, so WordPress shows it.
+- **Every pull request** builds a test zip, versioned like `2026.12.18-pr5`, as a
+  download on the workflow run (**Actions** tab, then the run, then
+  **Artifacts**). GitHub wraps it in a second zip, so unzip that download once
+  to get the plugin zip. Nothing is published for a pull request.
+
+The zip holds one `w3pie-games/` folder and leaves out the development files
+(`tests/`, `tools/`, `.github/`, `docker-compose.yml`, `uploads.ini`). To build
+one by hand: `tools/build-release-zip.sh 2026.12.18 dist`.
 
 ## First puzzle
 
@@ -194,5 +208,7 @@ blocks/crossword-archive/            archive list block
 assets/                              shared CSS and progress store
 data/pools/                          Technician, General and Extra pools (JSON)
 tools/build_pools.py                 rebuilds data/pools
+tools/build-release-zip.sh           builds the WordPress zip (used by the release workflow)
+.github/workflows/release.yml        release zips on push to main, test zips on pull requests
 tests/                               PHP and browser tests
 ```
