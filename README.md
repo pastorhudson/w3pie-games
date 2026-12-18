@@ -1,0 +1,158 @@
+# W3PIE Games
+
+Ham radio games for the W3PIE club site (w3pie.org), as one WordPress plugin.
+
+The first game is a **weekly ham exam crossword**: about 20 clues taken from the
+FCC amateur exam question pools. Each week moves to the next level (Technician,
+General, Extra), every clue links to that question's explanation on
+hamstudy.org, and players' progress is saved in their own browser.
+
+The plugin is built so more games can be added later. Every game shares:
+
+- the **question bank** (`includes/class-question-bank.php`, `data/pools/`),
+- the **look** (`assets/css/w3pie-games.css`: level badges, buttons, colours),
+- the **progress store** (`assets/js/w3pie-games-store.js`, `window.W3PIEGames.store`),
+- the **W3PIE Games** admin menu and settings page.
+
+There is no build step. The PHP, JavaScript and CSS run as they are.
+
+## Requirements
+
+- WordPress 6.3 or newer, with the block editor
+- PHP 7.4 or newer (64-bit, as almost every host is)
+- WP-Cron running (the WordPress default) so the weekly puzzle is made
+
+## Install
+
+1. On GitHub, use **Code > Download ZIP** on the branch you want.
+2. Unzip it and rename the folder to `w3pie-games`, then zip that folder again.
+   (GitHub names it `w3pie-games-main`; the plugin works either way, but a fixed
+   name keeps updates clean.)
+3. In WordPress go to **Plugins > Add New Plugin > Upload Plugin**, choose the zip
+   and activate **W3PIE Games**.
+4. Go to **Settings > Permalinks** and press **Save Changes** once, so the new
+   `/crossword/` and `/crosswords/` addresses work.
+
+The `tests/` and `tools/` folders are only for development. They do nothing on
+the live site and can be left in or removed from the zip.
+
+## First puzzle
+
+The plugin checks once a day and makes the current week's puzzle if it is
+missing. Weeks start on Monday in the site's time zone.
+
+To make one straight away, go to **W3PIE Games > Settings** and press
+**Make this week's puzzle now**.
+
+Puzzles are saved as posts under **W3PIE Games > Crosswords**. While
+auto-publish is off, each new puzzle is a draft: open it, use **Preview** to
+check the grid and clues, then **Publish**. Editors see a reminder at the top of
+the dashboard while this week's puzzle is waiting. To get a different grid for
+a draft, press **Replace the draft with a new grid** on the settings page.
+
+## Putting the puzzle on the site
+
+Add the **W3PIE Crossword** block to any page (for example a "Weekly Crossword"
+page). It shows the newest published puzzle and changes each week by itself.
+In the block's sidebar you can set a **Puzzle ID** to pin one puzzle instead.
+
+Add the **W3PIE Crossword Archive** block to list past puzzles. Each puzzle also
+has its own page at `/crossword/<name>/`, and `/crosswords/` lists them all.
+
+Shortcodes work too, for places without blocks:
+
+- `[w3pie_crossword]` or `[w3pie_crossword id="123"]`
+- `[w3pie_crossword_archive count="10"]`
+
+## Settings
+
+**W3PIE Games > Settings**:
+
+| Setting | Default | What it does |
+| --- | --- | --- |
+| Publish each new puzzle automatically | Off | Off: new puzzles are drafts for review. On: they publish themselves. |
+| Weeks to keep | 12 | Puzzles older than this move to the trash (WordPress keeps the trash for 30 days). 0 keeps all. |
+| Words per puzzle | 20 | 8 to 30. |
+| Levels to rotate | All three | Untick a level to leave it out of the rotation. |
+| Explanation link | `https://hamstudy.org/browse/{pool}/{section}` | Where each clue links. See below. |
+
+### Explanation links
+
+hamstudy.org's address for a question's pool section is checked and works, for
+example `https://hamstudy.org/browse/E2_2026/T1A` lists T1A01 to T1A11 with
+their explanations. An address for a single question could not be confirmed,
+so clues link to their section page by default. If hamstudy.org offers
+single-question links, change the setting to use `{id}`, for example
+`https://hamstudy.org/browse/{pool}/{id}`.
+
+Pool codes: Technician `E2_2026`, General `E3_2023`, Extra `E4_2024`.
+
+## How a puzzle is made
+
+1. The level comes from the week number, so Technician, General and Extra take
+   turns.
+2. Clues are exam questions and answers are the correct choices. An answer is
+   used only if it fits a grid: 3 to 15 letters and digits once spaces, hyphens
+   and apostrophes are dropped. Answers that would change meaning without their
+   punctuation (2.8 kHz, -43 dB), answers with symbols, answers like "All these
+   choices are correct", and questions that need a diagram are skipped. That
+   leaves about 95 to 130 usable questions per level.
+3. Questions used in that level's previous two puzzles are avoided.
+4. The grid is built from a seed made from the week and level, so the same week
+   always gives the same puzzle, and everyone sees the same one.
+5. After each clue, the word lengths are shown, like (3,3) for THE FCC.
+
+Long questions are trimmed to about 160 characters, and "Which of the
+following" is shortened to "Which".
+
+## Playing
+
+- Tap or click a square and type. Tap the same square again to switch between
+  Across and Down. Arrow keys, Tab (next clue), Backspace and Space work on a
+  keyboard.
+- Tap a clue to jump to its word. The current clue stays above the grid on phones.
+- **Check word**, **Check puzzle**, **Reveal word**, **Reveal puzzle** and **Clear**.
+- Progress is saved in the browser (localStorage) for each puzzle, so players
+  can come back later on the same device. Nothing is sent to the server.
+
+The answers are in the page so checking works without the server. That is fine
+for a club puzzle, but it means a determined player can find them.
+
+## Later additions
+
+Planned and left room for:
+
+- **Timer**: the saved progress record has room for elapsed time.
+- **Print version**: the page already hides the buttons when printed.
+- **Scoreboard**: the puzzle fires a `w3pie:solved` browser event with the
+  puzzle key and how many letters were revealed, which a scoreboard can listen for.
+
+New games go in `includes/<game>/` and `blocks/<game>/`, read questions through
+`Question_Bank`, save progress through `W3PIEGames.store`, and add their admin
+pages under `Plugin::MENU_SLUG`.
+
+## Development
+
+```
+php tests/run.php              # PHP tests, no other tools needed
+npm install --no-save jsdom    # once, for the browser tests
+node --test tests/js/          # crossword behaviour in a simulated browser
+```
+
+Updating the question pools: see `data/pools/SOURCES.md`.
+
+## Files
+
+```
+w3pie-games.php                      plugin header and loader
+includes/class-plugin.php            shared assets and module wiring
+includes/class-question-bank.php     question pools for every game
+includes/class-settings.php          settings page
+includes/crossword/                  crossword: generator, schedule, posts, rendering
+blocks/crossword/                    crossword block (editor + front end)
+blocks/crossword-archive/            archive list block
+assets/                              shared CSS and progress store
+data/pools/                          Technician, General and Extra pools (JSON)
+tools/build_pools.py                 rebuilds data/pools
+tests/                               PHP and browser tests
+```

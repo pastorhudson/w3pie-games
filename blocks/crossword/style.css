@@ -1,0 +1,181 @@
+/* W3PIE Crossword */
+.w3pie-crossword {
+	container-type: inline-size;
+	margin: 1.5em 0;
+}
+
+.w3pie-crossword__header {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 0.5em 0.75em;
+	margin-bottom: 0.75em;
+}
+
+.w3pie-crossword__week {
+	font-weight: 600;
+}
+
+.w3pie-crossword__draft {
+	font-size: 0.85em;
+	padding: 0.1em 0.5em;
+	border: 1px dashed var(--w3pie-wrong);
+	color: var(--w3pie-wrong);
+}
+
+/* Current clue: stays in view above the grid while solving on a phone. */
+.w3pie-crossword__current {
+	display: none;
+	position: sticky;
+	top: 0;
+	z-index: 2;
+	padding: 0.5em 0.75em;
+	margin-bottom: 0.5em;
+	background: var(--w3pie-word);
+	color: #1d2327;
+	border-radius: 4px;
+	font-size: 0.95em;
+	line-height: 1.35;
+}
+
+.w3pie-crossword__current.is-visible {
+	display: block;
+}
+
+.w3pie-crossword__board {
+	max-width: 100%;
+	overflow-x: auto;
+}
+
+.w3pie-crossword__grid {
+	--w3pie-cell: min(2.4rem, calc((100cqi - var(--w3pie-cols) * 1px - 2px) / var(--w3pie-cols)));
+	display: grid;
+	grid-template-columns: repeat(var(--w3pie-cols), var(--w3pie-cell));
+	gap: 1px;
+	padding: 1px;
+	width: max-content;
+	margin: 0 auto;
+	user-select: none;
+}
+
+.w3pie-crossword__row {
+	display: contents;
+}
+
+.w3pie-crossword__cell {
+	position: relative;
+	width: var(--w3pie-cell);
+	height: var(--w3pie-cell);
+	box-sizing: border-box;
+	box-shadow: 0 0 0 1px var(--w3pie-line);
+	background: var(--w3pie-paper);
+}
+
+.w3pie-crossword__cell--empty {
+	box-shadow: none;
+	background: transparent;
+}
+
+.w3pie-crossword__num {
+	position: absolute;
+	top: 1px;
+	left: 2px;
+	font-size: calc(var(--w3pie-cell) * 0.28);
+	line-height: 1;
+	color: #1d2327;
+	pointer-events: none;
+}
+
+.w3pie-crossword__input {
+	all: unset;
+	box-sizing: border-box;
+	display: block;
+	width: 100%;
+	height: 100%;
+	padding-top: calc(var(--w3pie-cell) * 0.18);
+	text-align: center;
+	text-transform: uppercase;
+	font-weight: 700;
+	/* 16px or more stops phones from zooming in on focus. */
+	font-size: max(16px, calc(var(--w3pie-cell) * 0.55));
+	line-height: 1;
+	color: #1d2327;
+	caret-color: transparent;
+	cursor: pointer;
+}
+
+.w3pie-crossword__cell.is-word { background: var(--w3pie-word); }
+.w3pie-crossword__cell.is-active { background: var(--w3pie-active); }
+.w3pie-crossword__cell.is-wrong .w3pie-crossword__input { color: var(--w3pie-wrong); text-decoration: line-through; }
+.w3pie-crossword__cell.is-revealed .w3pie-crossword__input { color: var(--w3pie-revealed); }
+.w3pie-crossword.is-solved .w3pie-crossword__cell:not(.w3pie-crossword__cell--empty) { box-shadow: 0 0 0 1px var(--w3pie-good); }
+
+.w3pie-crossword__controls {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.5em;
+	margin: 1em 0 0.5em;
+	justify-content: center;
+}
+
+.w3pie-crossword__status {
+	min-height: 1.5em;
+	text-align: center;
+	font-weight: 600;
+}
+
+.w3pie-crossword.is-solved .w3pie-crossword__status { color: var(--w3pie-good); }
+
+.w3pie-crossword__clues {
+	display: grid;
+	grid-template-columns: 1fr;
+	gap: 1em 2em;
+	margin-top: 1em;
+}
+
+.w3pie-crossword__clue-list h3 {
+	margin: 0 0 0.5em;
+	font-size: 1.1em;
+}
+
+.w3pie-crossword__clue-list ol {
+	list-style: none;
+	margin: 0;
+	padding: 0;
+}
+
+.w3pie-crossword__clue {
+	display: flex;
+	gap: 0.5em;
+	padding: 0.35em 0.5em;
+	border-radius: 4px;
+	cursor: pointer;
+	line-height: 1.4;
+}
+
+.w3pie-crossword__clue.is-active { background: var(--w3pie-word); color: #1d2327; }
+.w3pie-crossword__clue-num { font-weight: 700; min-width: 1.6em; text-align: right; }
+.w3pie-crossword__clue-enum { white-space: nowrap; opacity: 0.75; }
+
+.w3pie-crossword__explain {
+	display: inline-block;
+	margin-left: 0.35em;
+	font-size: 0.85em;
+	white-space: nowrap;
+}
+
+.w3pie-crossword__source {
+	margin-top: 1em;
+	font-size: 0.8em;
+	opacity: 0.75;
+}
+
+@container (min-width: 700px) {
+	.w3pie-crossword__clues { grid-template-columns: 1fr 1fr; }
+}
+
+@media print {
+	.w3pie-crossword__controls,
+	.w3pie-crossword__current,
+	.w3pie-crossword__status { display: none; }
+}
