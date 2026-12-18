@@ -1,0 +1,185 @@
+/* W3PIE Call Sign of the Day */
+.w3pie-callsign {
+	--w3pie-len: 5;
+	--w3pie-tile: min(3.2rem, calc((100cqi - (var(--w3pie-len) - 1) * 0.35rem) / var(--w3pie-len)));
+	--w3pie-cs-right: #2e7d32;
+	--w3pie-cs-place: #b8860b;
+	--w3pie-cs-none: #6b7280;
+	--w3pie-cs-key: #e5e7eb;
+	container-type: inline-size;
+	max-width: 32rem;
+	margin: 1.5em auto;
+	text-align: center;
+}
+
+.w3pie-callsign__header {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: center;
+	align-items: center;
+	gap: 0.5em 0.75em;
+	margin-bottom: 0.5em;
+}
+
+.w3pie-callsign__date {
+	font-weight: 600;
+}
+
+.w3pie-callsign__prompt {
+	font-size: 1.15em;
+	margin: 0.5em 0 0.25em;
+}
+
+.w3pie-callsign__name {
+	white-space: nowrap;
+}
+
+.w3pie-callsign__hint {
+	font-size: 0.9em;
+	opacity: 0.8;
+	margin: 0 0 0.75em;
+}
+
+/* Board: one row per try, one tile per character of today's call sign. */
+.w3pie-callsign__board {
+	display: grid;
+	gap: 0.35rem;
+	justify-content: center;
+	margin: 0 auto 0.75em;
+}
+
+.w3pie-callsign__row {
+	display: grid;
+	grid-template-columns: repeat(var(--w3pie-len), var(--w3pie-tile));
+	gap: 0.35rem;
+}
+
+.w3pie-callsign__row.is-shaking {
+	animation: w3pie-callsign-shake 0.35s;
+}
+
+@keyframes w3pie-callsign-shake {
+	20%, 60% { transform: translateX(-4px); }
+	40%, 80% { transform: translateX(4px); }
+}
+
+.w3pie-callsign__tile {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	box-sizing: border-box;
+	width: var(--w3pie-tile);
+	height: var(--w3pie-tile);
+	border: 2px solid #c4c7cc;
+	background: var(--w3pie-paper);
+	color: #1d2327;
+	font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+	font-size: calc(var(--w3pie-tile) * 0.5);
+	font-weight: 700;
+	line-height: 1;
+	text-transform: uppercase;
+}
+
+.w3pie-callsign__tile.is-filled {
+	border-color: #1d2327;
+}
+
+.w3pie-callsign__tile[data-state] {
+	color: #fff;
+	border-color: transparent;
+}
+
+.w3pie-callsign__tile[data-state="right"] { background: var(--w3pie-cs-right); }
+.w3pie-callsign__tile[data-state="place"] { background: var(--w3pie-cs-place); }
+.w3pie-callsign__tile[data-state="none"] { background: var(--w3pie-cs-none); }
+
+.w3pie-callsign__status {
+	min-height: 1.5em;
+	font-size: 0.95em;
+	margin: 0 0 0.5em;
+}
+
+.w3pie-callsign__result {
+	margin: 0 0 1em;
+}
+
+.w3pie-callsign__result p {
+	margin: 0.25em 0;
+}
+
+.w3pie-callsign__answer {
+	font-weight: 600;
+}
+
+.w3pie-callsign.is-won .w3pie-callsign__answer { color: var(--w3pie-good); }
+
+/* On-screen keyboard: digits, then letters. */
+.w3pie-callsign__keyboard {
+	display: grid;
+	gap: 0.3rem;
+	user-select: none;
+}
+
+.w3pie-callsign__keyrow {
+	display: flex;
+	justify-content: center;
+	gap: 0.25rem;
+}
+
+/*
+ * Themes style every button (ColorMag does). The key styles carry
+ * !important and a selector with the game's class twice, so a theme rule
+ * can't change the keys' size, colour or spacing.
+ */
+.w3pie-game.w3pie-callsign button.w3pie-callsign__key {
+	-webkit-appearance: none !important;
+	appearance: none !important;
+	flex: 1 1 0 !important;
+	min-width: 0 !important;
+	max-width: 2.6rem !important;
+	height: 3rem !important;
+	margin: 0 !important;
+	padding: 0 !important;
+	border: 0 !important;
+	border-radius: 4px !important;
+	box-shadow: none !important;
+	background: var(--w3pie-cs-key) !important;
+	color: #1d2327 !important;
+	font-family: inherit !important;
+	font-size: 0.95rem !important;
+	font-weight: 700 !important;
+	line-height: 1 !important;
+	letter-spacing: 0 !important;
+	text-transform: none !important;
+	text-shadow: none !important;
+	cursor: pointer;
+	touch-action: manipulation;
+}
+
+.w3pie-game.w3pie-callsign button.w3pie-callsign__key--wide {
+	flex: 1.6 1 0 !important;
+	max-width: 4.2rem !important;
+	font-size: 0.8rem !important;
+}
+
+.w3pie-game.w3pie-callsign button.w3pie-callsign__key:focus-visible {
+	outline: 2px solid var(--w3pie-accent) !important;
+	outline-offset: 1px !important;
+}
+
+.w3pie-game.w3pie-callsign button.w3pie-callsign__key[data-state] {
+	color: #fff !important;
+}
+
+.w3pie-game.w3pie-callsign button.w3pie-callsign__key[data-state="right"] { background: var(--w3pie-cs-right) !important; }
+.w3pie-game.w3pie-callsign button.w3pie-callsign__key[data-state="place"] { background: var(--w3pie-cs-place) !important; }
+.w3pie-game.w3pie-callsign button.w3pie-callsign__key[data-state="none"] { background: var(--w3pie-cs-none) !important; }
+
+.w3pie-callsign.is-won .w3pie-callsign__keyboard,
+.w3pie-callsign.is-lost .w3pie-callsign__keyboard {
+	opacity: 0.6;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.w3pie-callsign__row.is-shaking { animation: none; }
+}

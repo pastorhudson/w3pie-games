@@ -1,0 +1,14 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "w3pie/callsign",
+	"version": "0.1.0",
+	"title": "W3PIE Call Sign of the Day",
+	"category": "widgets",
+	"icon": "games",
+	"description": "A daily guessing game: it shows a club member's name and players type that member's call sign.",
+	"keywords": [ "call sign", "callsign", "wordle", "ham", "daily", "game" ],
+	"textdomain": "w3pie-games",
+	"supports": { "html": false, "multiple": false, "align": [ "wide" ] },
+	"editorScript": "file:./index.js"
+}

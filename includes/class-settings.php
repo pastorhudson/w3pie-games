@@ -7,6 +7,8 @@
 
 namespace W3PIE\Games;
 
+use W3PIE\Games\Callsign\Roster;
+
 defined( 'ABSPATH' ) || exit;
 
 /**
@@ -20,6 +22,10 @@ class Settings {
 
 	/** Most weeks ahead a puzzle can be made. */
 	const MAX_WEEKS_AHEAD = 8;
+
+	/** Fewest and most tries in the call sign game. */
+	const MIN_GUESSES = 4;
+	const MAX_GUESSES = 8;
 
 	/**
 	 * Defaults for every setting.
@@ -38,6 +44,10 @@ class Settings {
 			'print_call_sign'         => 'W3PIE',
 			'print_place'             => 'Uniontown, Pennsylvania',
 			'print_logo_url'          => '',
+			'callsign_members'        => array(),
+			'callsign_guesses'        => 6,
+			'callsign_roster_page'    => 0,
+			'callsign_roster_sync'    => false,
 		);
 	}
 
@@ -115,6 +125,19 @@ class Settings {
 		$logo                  = isset( $in['print_logo_url'] ) ? trim( (string) $in['print_logo_url'] ) : '';
 		$out['print_logo_url'] = preg_match( '#^https?://[^\s<>"\']+$#i', $logo ) ? $logo : '';
 
+		// Call sign game. The settings box sends text; everything else sends the stored list.
+		if ( isset( $in['callsign_members_text'] ) ) {
+			$parsed                  = Roster::parse( $in['callsign_members_text'] );
+			$out['callsign_members'] = $parsed['members'];
+		} else {
+			$out['callsign_members'] = Roster::clean_list( isset( $in['callsign_members'] ) ? $in['callsign_members'] : $d['callsign_members'] );
+		}
+		$guesses                 = isset( $in['callsign_guesses'] ) ? (int) $in['callsign_guesses'] : $d['callsign_guesses'];
+		$out['callsign_guesses'] = max( self::MIN_GUESSES, min( self::MAX_GUESSES, $guesses ) );
+		$page                        = isset( $in['callsign_roster_page'] ) ? (int) $in['callsign_roster_page'] : $d['callsign_roster_page'];
+		$out['callsign_roster_page'] = max( 0, $page );
+		$out['callsign_roster_sync'] = isset( $in['callsign_roster_sync'] ) ? (bool) $in['callsign_roster_sync'] : $d['callsign_roster_sync'];
+
 		return $out;
 	}
 
@@ -139,6 +162,7 @@ class Settings {
 					$value = is_array( $value ) ? $value : array();
 					// Unticked checkboxes are not sent.
 					$value['crossword_auto_publish'] = ! empty( $value['crossword_auto_publish'] );
+					$value['callsign_roster_sync']   = ! empty( $value['callsign_roster_sync'] );
 					if ( ! isset( $value['crossword_levels'] ) ) {
 						$value['crossword_levels'] = array();
 					}
@@ -147,6 +171,23 @@ class Settings {
 					}
 					$value['print_logo_url'] = isset( $value['print_logo_url'] ) ? esc_url_raw( $value['print_logo_url'] ) : '';
 					$value['hamstudy_url_template'] = isset( $value['hamstudy_url_template'] ) ? sanitize_text_field( $value['hamstudy_url_template'] ) : '';
+					if ( isset( $value['callsign_members_text'] ) ) {
+						$value['callsign_members_text'] = sanitize_textarea_field( $value['callsign_members_text'] );
+						$skipped                        = Roster::parse( $value['callsign_members_text'] )['skipped'];
+						if ( $skipped ) {
+							add_settings_error(
+								self::OPTION,
+								'w3pie-callsign-skipped',
+								sprintf(
+									/* translators: 1: number of lines, 2: the lines */
+									_n( '%1$d member line was left out because it had no name or no call sign: %2$s', '%1$d member lines were left out because they had no name or no call sign: %2$s', count( $skipped ), 'w3pie-games' ),
+									count( $skipped ),
+									implode( ' | ', array_slice( $skipped, 0, 10 ) )
+								),
+								'warning'
+							);
+						}
+					}
 					return self::sanitize_values( $value );
 				},
 				'default'           => self::defaults(),
@@ -258,6 +299,57 @@ class Settings {
 						<td>
 							<input id="w3pie-print-logo" type="url" class="large-text code" name="<?php echo esc_attr( $name ); ?>[print_logo_url]" value="<?php echo esc_attr( $s['print_logo_url'] ); ?>" />
 							<p class="description"><?php esc_html_e( 'Address of a JPEG or PNG in the Media Library (copy it from the picture\'s "File URL"). Left empty, the site logo or site icon is used. Without any of these, the call sign is printed in its place.', 'w3pie-games' ); ?></p>
+						</td>
+					</tr>
+				</table>
+				<h2 id="w3pie-callsign"><?php esc_html_e( 'Daily call sign game', 'w3pie-games' ); ?></h2>
+				<p class="description"><?php esc_html_e( 'Each day the game shows one member\'s name, and players type that member\'s call sign. Everyone gets the same member on the same day, in the site\'s time zone.', 'w3pie-games' ); ?></p>
+				<table class="form-table" role="presentation">
+					<tr>
+						<th scope="row"><label for="w3pie-callsign-members"><?php esc_html_e( 'Members', 'w3pie-games' ); ?></label></th>
+						<td>
+							<textarea id="w3pie-callsign-members" class="large-text code" rows="10" name="<?php echo esc_attr( $name ); ?>[callsign_members_text]" placeholder="<?php echo esc_attr( "Jane Doe, KA3XYZ\nJohn Smith, W3ABC" ); ?>"><?php echo esc_textarea( Roster::to_text( $s['callsign_members'] ) ); ?></textarea>
+							<p class="description">
+								<?php
+								echo esc_html(
+									sprintf(
+										/* translators: %d: number of members */
+										_n( '%d member in the game.', '%d members in the game.', count( $s['callsign_members'] ), 'w3pie-games' ),
+										count( $s['callsign_members'] )
+									)
+								);
+								echo ' ';
+								esc_html_e( 'One member per line: the name, a comma, then the call sign. Lines pasted from a spreadsheet work too. Call signs are 3 to 7 letters and digits. Adding or removing members changes which member comes up on the days after today.', 'w3pie-games' );
+								?>
+							</p>
+						</td>
+					</tr>
+					<tr>
+						<th scope="row"><label for="w3pie-callsign-guesses"><?php esc_html_e( 'Tries per day', 'w3pie-games' ); ?></label></th>
+						<td><input id="w3pie-callsign-guesses" type="number" min="<?php echo esc_attr( self::MIN_GUESSES ); ?>" max="<?php echo esc_attr( self::MAX_GUESSES ); ?>" class="small-text" name="<?php echo esc_attr( $name ); ?>[callsign_guesses]" value="<?php echo esc_attr( $s['callsign_guesses'] ); ?>" /></td>
+					</tr>
+					<tr>
+						<th scope="row"><label for="w3pie-callsign-roster"><?php esc_html_e( 'Roster page', 'w3pie-games' ); ?></label></th>
+						<td>
+							<?php
+							wp_dropdown_pages(
+								array(
+									'name'              => esc_attr( $name ) . '[callsign_roster_page]',
+									'id'                => 'w3pie-callsign-roster',
+									'selected'          => (int) $s['callsign_roster_page'],
+									'show_option_none'  => esc_html__( '(none)', 'w3pie-games' ),
+									'option_none_value' => '0',
+									'post_status'       => array( 'publish', 'private', 'draft' ),
+								)
+							);
+							?>
+							<p>
+								<label>
+									<input type="checkbox" name="<?php echo esc_attr( $name ); ?>[callsign_roster_sync]" value="1" <?php checked( $s['callsign_roster_sync'] ); ?> />
+									<?php esc_html_e( 'Update the members list each time the roster page is saved', 'w3pie-games' ); ?>
+								</label>
+							</p>
+							<p class="description"><?php esc_html_e( 'The page needs a table (a Table block works) with a heading row: a column with "Call" in its heading and a "Name" column, or "First name" and "Last name" columns. Other columns are ignored. A picture of the roster can\'t be read. Use "Read the roster page now" below for a one-time update.', 'w3pie-games' ); ?></p>
 						</td>
 					</tr>
 				</table>

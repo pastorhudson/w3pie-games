@@ -7,6 +7,11 @@ FCC amateur exam question pools. Each week moves to the next level (Technician,
 General, Extra), every clue links to that question's explanation on
 hamstudy.org, and players' progress is saved in their own browser.
 
+The second game is the **daily call sign game** (Call Sign of the Day): it shows
+a club member's name and players have six tries to type that member's call
+sign, with each try marked like the popular word game. See
+[Call sign game](#call-sign-game) below.
+
 The plugin is built so more games can be added later. Every game shares:
 
 - the **question bank** (`includes/class-question-bank.php`, `data/pools/`),
@@ -200,6 +205,77 @@ the PDF standard fonts (Times and Helvetica), so there's no library to install
 and no fonts to embed. The address is the site's home page with
 `?w3pie_crossword_pdf=` and the puzzle's ID.
 
+## Call sign game
+
+Each day the game shows one club member's name. Players type that member's
+call sign on the board, with their own keyboard or the on-screen keys. Every
+try marks each character:
+
+- **green**: right character, right place;
+- **yellow**: in the call sign, but in another place;
+- **grey**: not in the call sign (or not that many times).
+
+The board has one box per character of the day's call sign (3 to 7 letters
+and digits), so a 4-character call like N3QQ gets 4 boxes and a 6-character
+call like KA3XYZ gets 6. That gives away the length, which is fair since call
+signs vary. A try must fill every box and have a letter and a digit. Players
+get 6 tries (4 to 8 in the settings). After the game they see the answer, their
+played/won/streak numbers and a **Copy my result** button with a grid of
+coloured squares and no answer. Tries and stats are saved in the player's own
+browser, like the crossword.
+
+### Putting it on a page
+
+Add the **W3PIE Call Sign of the Day** block, or the shortcode
+`[w3pie_callsign]`. With no members it shows "isn't ready yet".
+
+### The members list
+
+Under **W3PIE Games > Settings > Daily call sign game**:
+
+- **Members**: one member per line, the name, a comma, then the call sign
+  (`Jane Doe, KA3XYZ`). Lines pasted from a spreadsheet (tab between columns)
+  work too, in either order. Lines without a name or a valid call sign are
+  left out and listed in a notice. A call sign with a `/` suffix isn't taken.
+- **Import members from a CSV file**: a name column and a call sign column in
+  any order; other columns and a header row are ignored. Add to the list, or
+  replace it.
+- **Roster page**: pick the site's membership roster page. **Read the roster
+  page now** replaces the list with the members in that page's table, and
+  **Update the members list each time the roster page is saved** keeps it in
+  step. If the page has no table the game can read, the list is left alone, so
+  editing the page never empties the game. A picture of the roster can't be read.
+
+The table on the roster page needs a heading row (a Table block with
+**Header section** turned on works, and so does a plain first row):
+
+| First Name | Last Name | Call Sign | License |
+|------------|-----------|-----------|---------|
+| Jane       | Doe       | KA3XYZ    | General |
+
+The column with "Call" in its heading is the call sign. A column with "Name"
+in its heading is the name; "First Name" and "Last Name" columns are joined.
+Other columns are ignored, and so are rows without a valid call sign (for
+example "pending"). A table without such headings is read row by row, finding
+the call sign in each row.
+
+### The daily member
+
+Everyone sees the same member on the same day, in the site's time zone
+(**Settings > General > Timezone**). The members are shuffled once per round,
+so everyone comes up once before anyone comes up twice, and the same member
+never shows two days in a row. Adding or removing members changes the order
+from then on. The settings page lists the next 7 days' members for checking.
+
+If a page cache (such as LiteSpeed Cache) serves an earlier day's page, the
+game notices and loads today's member from
+`/wp-json/w3pie-games/v1/callsign?date=YYYY-MM-DD`. That address never gives a
+day after today.
+
+The day's call sign is in the page in a lightly scrambled form so it doesn't
+show in a quick look at the page source. It isn't a secret: call signs are
+public, and anyone who reads the code can find it.
+
 ## Later additions
 
 Planned and left room for:
@@ -217,7 +293,7 @@ pages under `Plugin::MENU_SLUG`.
 ```
 php tests/run.php              # PHP tests, no other tools needed
 npm install --no-save jsdom    # once, for the browser tests
-node --test tests/js/*.test.js  # crossword behaviour in a simulated browser
+node --test tests/js/*.test.js  # crossword and call sign game in a simulated browser
 ```
 
 Updating the question pools: see `data/pools/SOURCES.md`.
@@ -247,9 +323,11 @@ includes/class-question-bank.php     question pools for every game
 includes/class-settings.php          settings page
 includes/class-updater.php           updates from GitHub releases on the Plugins screen
 includes/crossword/                  crossword: generator, schedule, posts, rendering, printed sheet
+includes/callsign/                   call sign game: members list, daily pick, scoring, rendering
 includes/pdf/                        small PDF writer and font widths for printing
 blocks/crossword/                    crossword block (editor + front end)
 blocks/crossword-archive/            archive list block
+blocks/callsign/                     call sign game block (editor + front end)
 assets/                              shared CSS and progress store
 data/pools/                          Technician, General and Extra pools (JSON)
 tools/build_pools.py                 rebuilds data/pools

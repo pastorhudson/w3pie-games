@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       W3PIE Games
  * Plugin URI:        https://w3pie.org/
- * Description:       Ham radio games for the W3PIE club site. First game: a weekly crossword built from the FCC Technician, General and Extra exam question pools.
+ * Description:       Ham radio games for the W3PIE club site. Games: a weekly crossword built from the FCC Technician, General and Extra exam question pools, and a daily game to guess a club member's call sign.
  * Version:           0.1.0
  * Requires at least: 6.3
  * Requires PHP:      7.4
@@ -32,6 +32,9 @@ require_once W3PIE_GAMES_DIR . 'includes/crossword/class-puzzle-builder.php';
 require_once W3PIE_GAMES_DIR . 'includes/pdf/class-pdf-document.php';
 require_once W3PIE_GAMES_DIR . 'includes/crossword/class-print-sheet.php';
 require_once W3PIE_GAMES_DIR . 'includes/crossword/class-crossword.php';
+require_once W3PIE_GAMES_DIR . 'includes/callsign/class-roster.php';
+require_once W3PIE_GAMES_DIR . 'includes/callsign/class-daily.php';
+require_once W3PIE_GAMES_DIR . 'includes/callsign/class-callsign.php';
 
 register_activation_hook( __FILE__, array( 'W3PIE\\Games\\Plugin', 'activate' ) );
 register_deactivation_hook( __FILE__, array( 'W3PIE\\Games\\Plugin', 'deactivate' ) );
