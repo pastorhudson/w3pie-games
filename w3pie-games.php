@@ -27,6 +27,8 @@ require_once W3PIE_GAMES_DIR . 'includes/crossword/class-random.php';
 require_once W3PIE_GAMES_DIR . 'includes/crossword/class-generator.php';
 require_once W3PIE_GAMES_DIR . 'includes/crossword/class-schedule.php';
 require_once W3PIE_GAMES_DIR . 'includes/crossword/class-puzzle-builder.php';
+require_once W3PIE_GAMES_DIR . 'includes/pdf/class-pdf-document.php';
+require_once W3PIE_GAMES_DIR . 'includes/crossword/class-print-sheet.php';
 require_once W3PIE_GAMES_DIR . 'includes/crossword/class-crossword.php';
 
 register_activation_hook( __FILE__, array( 'W3PIE\\Games\\Plugin', 'activate' ) );

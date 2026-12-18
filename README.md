@@ -109,6 +109,10 @@ Shortcodes work too, for places without blocks:
 | Words per puzzle | 20 | 8 to 30. |
 | Levels to rotate | All three | Untick a level to leave it out of the rotation. |
 | Explanation link | `https://hamstudy.org/browse/{pool}/{section}` | Where each clue links. See below. |
+| Club name | Uniontown Amateur Radio Club | Printed under the nameplate and in the footer of the PDF. |
+| Call sign | W3PIE | Printed in the masthead when there's no logo. |
+| Place | Uniontown, Pennsylvania | Printed beside the club name. |
+| Logo | Empty | Address of a JPEG or PNG in the Media Library for the PDF masthead. Empty uses the site logo, then the site icon, then the call sign. |
 
 ### Explanation links
 
@@ -156,12 +160,29 @@ The answers are in the page so checking works without the server. That is fine
 for a club puzzle, but it means a determined player can find them, even on the
 current week's puzzle where the reveal buttons are hidden.
 
+## Printing
+
+Every puzzle has a **Print (PDF)** button. It opens a letter-size PDF, usually one page,
+laid out like an old newspaper crossword: a W3PIE masthead with the club's logo
+and name, the grid, and the clues in ruled columns. Each clue ends with its
+question ID (such as G2E01) so solvers can look it up later, since paper can't
+link. The footer says where the questions come from.
+
+- **This week's puzzle** prints without answers.
+- **Past weeks' puzzles** add a second page with the filled grid and an answer
+  list, the same time the Reveal buttons appear.
+- Drafts print only for editors, like the page itself.
+
+The PDF is made on the server by a small PDF writer in `includes/pdf/`. It uses
+the PDF standard fonts (Times and Helvetica), so there's no library to install
+and no fonts to embed. The address is the site's home page with
+`?w3pie_crossword_pdf=` and the puzzle's ID.
+
 ## Later additions
 
 Planned and left room for:
 
 - **Timer**: the saved progress record has room for elapsed time.
-- **Print version**: the page already hides the buttons when printed.
 - **Scoreboard**: the puzzle fires a `w3pie:solved` browser event with the
   puzzle key and how many letters were revealed, which a scoreboard can listen for.
 
@@ -202,7 +223,8 @@ w3pie-games.php                      plugin header and loader
 includes/class-plugin.php            shared assets and module wiring
 includes/class-question-bank.php     question pools for every game
 includes/class-settings.php          settings page
-includes/crossword/                  crossword: generator, schedule, posts, rendering
+includes/crossword/                  crossword: generator, schedule, posts, rendering, printed sheet
+includes/pdf/                        small PDF writer and font widths for printing
 blocks/crossword/                    crossword block (editor + front end)
 blocks/crossword-archive/            archive list block
 assets/                              shared CSS and progress store
