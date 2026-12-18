@@ -37,8 +37,9 @@ jobs:
         run: |
           base="$(TZ=America/New_York date +%Y.%m.%d)"
           if [ "${{ github.event_name }}" = "pull_request" ]; then
-            # Sorts below that day's release in WordPress, so it never looks newer.
-            version="${base}-pr${PR_NUMBER}"
+            # "-dev" sorts below that day's release in PHP's version_compare, so a
+            # test zip never looks newer than the real release.
+            version="${base}-dev-pr${PR_NUMBER}"
           else
             version="$base"
             n=1

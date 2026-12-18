@@ -133,3 +133,19 @@ function wp_parse_url( $url, $part = -1 ) { return parse_url( $url, $part ); }
 function attachment_url_to_postid( $url ) { return isset( $GLOBALS['w3pie_test']['attachments_by_url'][ $url ] ) ? $GLOBALS['w3pie_test']['attachments_by_url'][ $url ] : 0; }
 function get_theme_mod( $name ) { return isset( $GLOBALS['w3pie_test']['theme_mods'][ $name ] ) ? $GLOBALS['w3pie_test']['theme_mods'][ $name ] : false; }
 function get_attached_file( $id ) { return isset( $GLOBALS['w3pie_test']['files'][ $id ] ) ? $GLOBALS['w3pie_test']['files'][ $id ] : false; }
+function plugin_basename( $file ) { return basename( dirname( $file ) ) . '/' . basename( $file ); }
+function get_site_transient( $k ) { return isset( $GLOBALS['w3pie_test']['transients'][ $k ] ) ? $GLOBALS['w3pie_test']['transients'][ $k ] : false; }
+function set_site_transient( $k, $v, $ttl = 0 ) { $GLOBALS['w3pie_test']['transients'][ $k ] = $v; $GLOBALS['w3pie_test']['transient_ttl'][ $k ] = $ttl; return true; }
+function delete_site_transient( $k ) { unset( $GLOBALS['w3pie_test']['transients'][ $k ] ); return true; }
+/** Records each request and answers from the queue in $GLOBALS['w3pie_test']['http']. */
+function wp_remote_get( $url, $args = array() ) {
+	$GLOBALS['w3pie_test']['requests'][] = array( 'url' => $url, 'args' => $args );
+	$next = array_shift( $GLOBALS['w3pie_test']['http'] );
+	return null === $next ? new WP_Error( 'http', 'no answer queued' ) : $next;
+}
+function wp_remote_retrieve_response_code( $r ) { return is_array( $r ) && isset( $r['response']['code'] ) ? $r['response']['code'] : ''; }
+function wp_remote_retrieve_body( $r ) { return is_array( $r ) && isset( $r['body'] ) ? $r['body'] : ''; }
+function wp_remote_retrieve_header( $r, $h ) { return is_array( $r ) && isset( $r['headers'][ $h ] ) ? $r['headers'][ $h ] : ''; }
+function trailingslashit( $s ) { return rtrim( $s, '/\\' ) . '/'; }
+function untrailingslashit( $s ) { return rtrim( $s, '/\\' ); }
+function download_url( $url, $timeout = 300 ) { $GLOBALS['w3pie_test']['downloads'][] = $url; return '/tmp/w3pie-test-download.zip'; }

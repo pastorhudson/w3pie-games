@@ -28,10 +28,32 @@ There is no build step. The PHP, JavaScript and CSS run as they are.
    (https://github.com/pastorhudson/w3pie-games/releases) and download the
    newest `w3pie-games-<version>.zip`. Don't unzip it.
 2. In WordPress go to **Plugins > Add New Plugin > Upload Plugin**, choose the zip
-   and activate **W3PIE Games**. To update, upload the newer zip the same way and
-   choose **Replace current with uploaded**.
+   and activate **W3PIE Games**. After that, updates show on the Plugins screen
+   (see below). Uploading a newer zip and choosing **Replace current with
+   uploaded** also works.
 3. The first time, go to **Settings > Permalinks** and press **Save Changes** once,
    so the new `/crossword/` and `/crosswords/` addresses work.
+
+### Updates from WordPress
+
+Once a release that includes the updater is installed (the first one has to be
+uploaded by hand, as above), WordPress checks this repository's GitHub
+releases for newer versions. A newer release shows on **Plugins** and
+**Dashboard > Updates** like any other plugin update, and **Update now**
+downloads the release zip and installs it. **View details** shows the release
+notes.
+
+- WordPress checks about twice a day, and the plugin keeps GitHub's answer for
+  6 hours (1 hour after a failed check). **Dashboard > Updates > Check again**
+  asks GitHub straight away.
+- The repository is public, so no account or token is needed.
+- A copy that's a git checkout (such as the Docker setup below, which mounts this
+  repository) is never offered updates, so an update can't overwrite your work.
+- Optional: if the repository is ever made private, add a fine-grained GitHub
+  token with read-only **Contents** access to just this repository to
+  `wp-config.php`:
+  `define( 'W3PIE_GAMES_GITHUB_TOKEN', 'github_pat_...' );`
+  It's sent only to api.github.com and never shown.
 
 ### Release zips
 
@@ -41,7 +63,7 @@ A GitHub Actions workflow (`.github/workflows/release.yml`) builds the zip:
   and publishes a release named for the date in New York time, such as
   `2026.12.18`. A second release on the same day is `2026.12.18.2`. The same
   version is written into the plugin header inside the zip, so WordPress shows it.
-- **Every pull request** builds a test zip, versioned like `2026.12.18-pr5`, as a
+- **Every pull request** builds a test zip, versioned like `2026.12.18-dev-pr5`, as a
   download on the workflow run (**Actions** tab, then the run, then
   **Artifacts**). GitHub wraps it in a second zip, so unzip that download once
   to get the plugin zip. Nothing is published for a pull request.
@@ -223,6 +245,7 @@ w3pie-games.php                      plugin header and loader
 includes/class-plugin.php            shared assets and module wiring
 includes/class-question-bank.php     question pools for every game
 includes/class-settings.php          settings page
+includes/class-updater.php           updates from GitHub releases on the Plugins screen
 includes/crossword/                  crossword: generator, schedule, posts, rendering, printed sheet
 includes/pdf/                        small PDF writer and font widths for printing
 blocks/crossword/                    crossword block (editor + front end)

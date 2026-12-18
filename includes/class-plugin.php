@@ -58,6 +58,7 @@ final class Plugin {
 		add_action( 'init', array( $this, 'register_shared_assets' ), 5 );
 		$this->settings->hooks();
 		$this->crossword->hooks();
+		( new Updater( W3PIE_GAMES_FILE, W3PIE_GAMES_VERSION ) )->hooks();
 	}
 
 	/** @return Question_Bank */

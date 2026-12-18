@@ -6,6 +6,7 @@
  * Version:           0.1.0
  * Requires at least: 6.3
  * Requires PHP:      7.4
+ * Update URI:        https://github.com/pastorhudson/w3pie-games
  * Author:            W3PIE
  * License:           MIT
  * Text Domain:       w3pie-games
@@ -23,6 +24,7 @@ define( 'W3PIE_GAMES_URL', plugin_dir_url( __FILE__ ) );
 require_once W3PIE_GAMES_DIR . 'includes/class-question-bank.php';
 require_once W3PIE_GAMES_DIR . 'includes/class-settings.php';
 require_once W3PIE_GAMES_DIR . 'includes/class-plugin.php';
+require_once W3PIE_GAMES_DIR . 'includes/class-updater.php';
 require_once W3PIE_GAMES_DIR . 'includes/crossword/class-random.php';
 require_once W3PIE_GAMES_DIR . 'includes/crossword/class-generator.php';
 require_once W3PIE_GAMES_DIR . 'includes/crossword/class-schedule.php';
