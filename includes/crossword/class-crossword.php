@@ -56,6 +56,7 @@ class Crossword {
 		add_shortcode( 'w3pie_crossword', array( $this, 'shortcode' ) );
 		add_shortcode( 'w3pie_crossword_archive', array( $this, 'archive_shortcode' ) );
 		add_action( self::CRON_HOOK, array( $this, 'run_schedule' ) );
+		add_action( 'template_redirect', array( $this, 'maybe_send_pdf' ) );
 
 		add_action( 'admin_post_w3pie_crossword_generate', array( $this, 'handle_generate' ) );
 		add_action( 'admin_post_w3pie_crossword_schedule', array( $this, 'handle_schedule' ) );
@@ -672,6 +673,7 @@ class Crossword {
 				<button type="button" class="w3pie-button" data-action="reveal-word"<?php echo $hidden; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- fixed string. ?>><?php esc_html_e( 'Reveal word', 'w3pie-games' ); ?></button>
 				<button type="button" class="w3pie-button" data-action="reveal-all"<?php echo $hidden; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- fixed string. ?>><?php esc_html_e( 'Reveal puzzle', 'w3pie-games' ); ?></button>
 				<button type="button" class="w3pie-button w3pie-button--quiet" data-action="clear"><?php esc_html_e( 'Clear', 'w3pie-games' ); ?></button>
+				<a class="w3pie-button w3pie-button--quiet" href="<?php echo esc_url( self::pdf_url( $post_id ) ); ?>" target="_blank" rel="noopener"><?php esc_html_e( 'Print (PDF)', 'w3pie-games' ); ?></a>
 			</div>
 			<div class="w3pie-crossword__status" role="status" aria-live="polite"></div>
 			<div class="w3pie-crossword__clues">
@@ -713,6 +715,117 @@ class Crossword {
 		</div>
 		<?php
 		return (string) ob_get_clean();
+	}
+
+	/* ------------------------------------------------------------------ */
+	/* Printing                                                            */
+	/* ------------------------------------------------------------------ */
+
+	const PDF_QUERY = 'w3pie_crossword_pdf';
+
+	/**
+	 * Address of a puzzle's printable PDF.
+	 *
+	 * @param int $post_id Puzzle id.
+	 * @return string
+	 */
+	public static function pdf_url( $post_id ) {
+		return add_query_arg( self::PDF_QUERY, (int) $post_id, home_url( '/' ) );
+	}
+
+	/**
+	 * Masthead details for the printed page.
+	 *
+	 * @param array $puzzle Puzzle data.
+	 * @return array
+	 */
+	public function print_brand( array $puzzle ) {
+		$s    = $this->settings->all();
+		$host = (string) wp_parse_url( home_url( '/' ), PHP_URL_HOST );
+		return array(
+			'club'  => $s['print_club_name'],
+			'call'  => $s['print_call_sign'],
+			'place' => $s['print_place'],
+			'site'  => preg_replace( '/^www\./i', '', $host ),
+			'logo'  => $this->logo_file( $s['print_logo_url'] ),
+			'date'  => wp_date( get_option( 'date_format', 'F j, Y' ), strtotime( $puzzle['weekStart'] . ' 12:00:00' ) ),
+		);
+	}
+
+	/**
+	 * File path of the logo to print: the one in the settings, else the
+	 * site logo, else the site icon. Only pictures in the Media Library are
+	 * used, so nothing is downloaded while the PDF is made.
+	 *
+	 * @param string $url Logo address from the settings.
+	 * @return string Path, or ''.
+	 */
+	private function logo_file( $url ) {
+		$ids = array();
+		if ( '' !== $url ) {
+			$ids[] = (int) attachment_url_to_postid( $url );
+		}
+		$ids[] = (int) get_theme_mod( 'custom_logo' );
+		$ids[] = (int) get_option( 'site_icon' );
+		foreach ( $ids as $id ) {
+			if ( $id > 0 ) {
+				$file = get_attached_file( $id );
+				if ( $file && preg_match( '/\.(jpe?g|png)$/i', $file ) && is_readable( $file ) ) {
+					return $file;
+				}
+			}
+		}
+		return '';
+	}
+
+	/**
+	 * The printable PDF for a puzzle. A solution page is added only once the
+	 * puzzle's week is over, the same as the reveal buttons.
+	 *
+	 * @param int                     $post_id Puzzle id.
+	 * @param \DateTimeImmutable|null $now     Time to judge the week by.
+	 * @return string|null PDF bytes, or null when there's no puzzle.
+	 */
+	public function pdf( $post_id, ?\DateTimeImmutable $now = null ) {
+		$puzzle = $this->get_puzzle( $post_id );
+		if ( ! $puzzle ) {
+			return null;
+		}
+		$now   = $now ? $now : $this->now();
+		$sheet = new Print_Sheet( $puzzle, $this->print_brand( $puzzle ) );
+		return $sheet->render( 0 === self::reveal_wait( $puzzle, $now ) );
+	}
+
+	/**
+	 * Send the PDF when the address asks for one.
+	 */
+	public function maybe_send_pdf() {
+		if ( ! isset( $_GET[ self::PDF_QUERY ] ) ) { // phpcs:ignore WordPress.Security.NonceVerification -- read-only.
+			return;
+		}
+		$post_id = absint( $_GET[ self::PDF_QUERY ] ); // phpcs:ignore WordPress.Security.NonceVerification
+		if ( self::POST_TYPE !== get_post_type( $post_id ) || ! $this->can_view( $post_id ) ) {
+			status_header( 404 );
+			nocache_headers();
+			wp_die( esc_html__( 'That crossword isn\'t available.', 'w3pie-games' ), '', array( 'response' => 404 ) );
+		}
+		$puzzle = $this->get_puzzle( $post_id );
+		$pdf    = $this->pdf( $post_id );
+		if ( null === $pdf ) {
+			status_header( 404 );
+			wp_die( esc_html__( 'That crossword isn\'t available.', 'w3pie-games' ), '', array( 'response' => 404 ) );
+		}
+		$name = sanitize_file_name( 'w3pie-crossword-' . $puzzle['weekStart'] . '-' . $puzzle['level'] . '.pdf' );
+		if ( 'publish' !== get_post_status( $post_id ) || self::reveal_wait( $puzzle, $this->now() ) > 0 ) {
+			// Drafts are private and this week's copy changes on Monday.
+			nocache_headers();
+		}
+		header( 'Content-Type: application/pdf' );
+		header( 'Content-Disposition: inline; filename="' . $name . '"' );
+		header( 'Content-Length: ' . strlen( $pdf ) );
+		header( 'X-Robots-Tag: noindex' );
+		echo $pdf; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- PDF bytes.
+		exit;
 	}
 
 	/**

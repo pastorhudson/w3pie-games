@@ -17,6 +17,8 @@ require W3PIE_GAMES_DIR . 'includes/crossword/class-random.php';
 require W3PIE_GAMES_DIR . 'includes/crossword/class-generator.php';
 require W3PIE_GAMES_DIR . 'includes/crossword/class-schedule.php';
 require W3PIE_GAMES_DIR . 'includes/crossword/class-puzzle-builder.php';
+require W3PIE_GAMES_DIR . 'includes/pdf/class-pdf-document.php';
+require W3PIE_GAMES_DIR . 'includes/crossword/class-print-sheet.php';
 require W3PIE_GAMES_DIR . 'includes/crossword/class-crossword.php';
 
 /** Shared helper: the question bank over the shipped pools. */

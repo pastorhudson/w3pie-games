@@ -127,3 +127,9 @@ function update_post_meta( $id, $key, $value ) { $GLOBALS['w3pie_test']['posts']
 function wp_trash_post( $id ) { $GLOBALS['w3pie_test']['posts'][ $id ]['post_status'] = 'trash'; }
 function wp_publish_post( $id ) { $GLOBALS['w3pie_test']['posts'][ $id ]['post_status'] = 'publish'; }
 function shortcode_atts( $pairs, $atts ) { return array_merge( $pairs, array_intersect_key( (array) $atts, $pairs ) ); }
+function home_url( $path = '' ) { return 'https://example.test' . $path; }
+function add_query_arg( $key, $value, $url ) { return $url . ( false === strpos( $url, '?' ) ? '?' : '&' ) . rawurlencode( $key ) . '=' . rawurlencode( (string) $value ); }
+function wp_parse_url( $url, $part = -1 ) { return parse_url( $url, $part ); }
+function attachment_url_to_postid( $url ) { return isset( $GLOBALS['w3pie_test']['attachments_by_url'][ $url ] ) ? $GLOBALS['w3pie_test']['attachments_by_url'][ $url ] : 0; }
+function get_theme_mod( $name ) { return isset( $GLOBALS['w3pie_test']['theme_mods'][ $name ] ) ? $GLOBALS['w3pie_test']['theme_mods'][ $name ] : false; }
+function get_attached_file( $id ) { return isset( $GLOBALS['w3pie_test']['files'][ $id ] ) ? $GLOBALS['w3pie_test']['files'][ $id ] : false; }

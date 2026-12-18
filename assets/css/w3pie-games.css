@@ -55,6 +55,12 @@
 	text-decoration: underline;
 }
 
+a.w3pie-button {
+	display: inline-flex;
+	align-items: center;
+	box-sizing: border-box;
+}
+
 .w3pie-archive {
 	list-style: none;
 	padding-left: 0;

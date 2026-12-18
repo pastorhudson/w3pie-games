@@ -34,6 +34,10 @@ class Settings {
 			'crossword_words'         => 20,
 			'crossword_levels'        => array( 'technician', 'general', 'extra' ),
 			'hamstudy_url_template'   => Question_Bank::DEFAULT_HAMSTUDY_TEMPLATE,
+			'print_club_name'         => 'Uniontown Amateur Radio Club',
+			'print_call_sign'         => 'W3PIE',
+			'print_place'             => 'Uniontown, Pennsylvania',
+			'print_logo_url'          => '',
 		);
 	}
 
@@ -99,6 +103,18 @@ class Settings {
 		}
 		$out['hamstudy_url_template'] = $tpl;
 
+		// Printed masthead. Plain one-line text, kept short enough to fit.
+		foreach ( array( 'print_club_name' => 80, 'print_call_sign' => 12, 'print_place' => 60 ) as $key => $max ) {
+			$text        = isset( $in[ $key ] ) ? (string) $in[ $key ] : $d[ $key ];
+			$text        = trim( preg_replace( '/[\x00-\x1F\x7F<>]+/u', ' ', $text ) );
+			$out[ $key ] = function_exists( 'mb_substr' ) ? mb_substr( $text, 0, $max ) : substr( $text, 0, $max );
+		}
+		if ( '' === $out['print_call_sign'] ) {
+			$out['print_call_sign'] = $d['print_call_sign'];
+		}
+		$logo                  = isset( $in['print_logo_url'] ) ? trim( (string) $in['print_logo_url'] ) : '';
+		$out['print_logo_url'] = preg_match( '#^https?://[^\s<>"\']+$#i', $logo ) ? $logo : '';
+
 		return $out;
 	}
 
@@ -126,6 +142,10 @@ class Settings {
 					if ( ! isset( $value['crossword_levels'] ) ) {
 						$value['crossword_levels'] = array();
 					}
+					foreach ( array( 'print_club_name', 'print_call_sign', 'print_place' ) as $key ) {
+						$value[ $key ] = isset( $value[ $key ] ) ? sanitize_text_field( $value[ $key ] ) : '';
+					}
+					$value['print_logo_url'] = isset( $value['print_logo_url'] ) ? esc_url_raw( $value['print_logo_url'] ) : '';
 					$value['hamstudy_url_template'] = isset( $value['hamstudy_url_template'] ) ? sanitize_text_field( $value['hamstudy_url_template'] ) : '';
 					return self::sanitize_values( $value );
 				},
@@ -212,6 +232,32 @@ class Settings {
 						<td>
 							<input id="w3pie-hamstudy" type="url" class="large-text code" name="<?php echo esc_attr( $name ); ?>[hamstudy_url_template]" value="<?php echo esc_attr( $s['hamstudy_url_template'] ); ?>" />
 							<p class="description"><?php esc_html_e( 'Where each clue links. {pool} is the hamstudy.org pool code (E2_2026, E3_2023, E4_2024), {section} is the pool section (T1A) and {id} is the question (T1A01).', 'w3pie-games' ); ?></p>
+						</td>
+					</tr>
+				</table>
+				<h2><?php esc_html_e( 'Printed crossword', 'w3pie-games' ); ?></h2>
+				<p class="description"><?php esc_html_e( 'Each crossword has a Print (PDF) button that makes a newspaper-style page. These fill in its masthead.', 'w3pie-games' ); ?></p>
+				<table class="form-table" role="presentation">
+					<tr>
+						<th scope="row"><label for="w3pie-print-club"><?php esc_html_e( 'Club name', 'w3pie-games' ); ?></label></th>
+						<td><input id="w3pie-print-club" type="text" class="regular-text" maxlength="80" name="<?php echo esc_attr( $name ); ?>[print_club_name]" value="<?php echo esc_attr( $s['print_club_name'] ); ?>" /></td>
+					</tr>
+					<tr>
+						<th scope="row"><label for="w3pie-print-call"><?php esc_html_e( 'Call sign', 'w3pie-games' ); ?></label></th>
+						<td>
+							<input id="w3pie-print-call" type="text" class="small-text" maxlength="12" name="<?php echo esc_attr( $name ); ?>[print_call_sign]" value="<?php echo esc_attr( $s['print_call_sign'] ); ?>" />
+							<p class="description"><?php esc_html_e( 'Used in the title, such as "The W3PIE Crossword".', 'w3pie-games' ); ?></p>
+						</td>
+					</tr>
+					<tr>
+						<th scope="row"><label for="w3pie-print-place"><?php esc_html_e( 'Place', 'w3pie-games' ); ?></label></th>
+						<td><input id="w3pie-print-place" type="text" class="regular-text" maxlength="60" name="<?php echo esc_attr( $name ); ?>[print_place]" value="<?php echo esc_attr( $s['print_place'] ); ?>" /></td>
+					</tr>
+					<tr>
+						<th scope="row"><label for="w3pie-print-logo"><?php esc_html_e( 'Logo', 'w3pie-games' ); ?></label></th>
+						<td>
+							<input id="w3pie-print-logo" type="url" class="large-text code" name="<?php echo esc_attr( $name ); ?>[print_logo_url]" value="<?php echo esc_attr( $s['print_logo_url'] ); ?>" />
+							<p class="description"><?php esc_html_e( 'Address of a JPEG or PNG in the Media Library (copy it from the picture\'s "File URL"). Left empty, the site logo or site icon is used. Without any of these, the call sign is printed in its place.', 'w3pie-games' ); ?></p>
 						</td>
 					</tr>
 				</table>
