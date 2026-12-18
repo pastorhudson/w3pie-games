@@ -58,6 +58,7 @@ class Crossword {
 		add_action( self::CRON_HOOK, array( $this, 'run_schedule' ) );
 
 		add_action( 'admin_post_w3pie_crossword_generate', array( $this, 'handle_generate' ) );
+		add_action( 'admin_post_w3pie_crossword_schedule', array( $this, 'handle_schedule' ) );
 		add_action( 'admin_notices', array( $this, 'draft_notice' ) );
 		add_action( 'w3pie_games_settings_after', array( $this, 'settings_tools' ) );
 		add_filter( 'manage_' . self::POST_TYPE . '_posts_columns', array( $this, 'columns' ) );
@@ -145,12 +146,86 @@ class Crossword {
 	}
 
 	/**
-	 * Daily job: make this week's puzzle and trim the archive.
+	 * Daily job: make this week's puzzle and the coming weeks' set in the
+	 * settings, put live any scheduled puzzle whose week has started, and trim
+	 * the archive.
 	 */
 	public function run_schedule() {
 		$now = $this->now();
-		$this->ensure_week( $now );
+		$this->ensure_ahead( $now );
+		$this->publish_due( $now );
 		$this->prune( $now );
+	}
+
+	/**
+	 * Make the puzzles for this week and the number of coming weeks in the
+	 * settings, skipping any week that already has one.
+	 *
+	 * @param \DateTimeImmutable $now Current time.
+	 * @return array Week key => post id or \WP_Error.
+	 */
+	public function ensure_ahead( \DateTimeImmutable $now ) {
+		$ahead = (int) $this->settings->get( 'crossword_weeks_ahead' );
+		$out   = array();
+		for ( $i = 0; $i <= $ahead; $i++ ) {
+			$week                               = self::week_after( $now, $i );
+			$out[ Schedule::week_key( $week ) ] = $this->ensure_week( $week, false, $now );
+		}
+		return $out;
+	}
+
+	/**
+	 * Noon on the Wednesday of the week $offset weeks after the week of $now.
+	 * Midweek noon keeps clock changes from moving it into another week.
+	 *
+	 * @param \DateTimeImmutable $now    Any moment.
+	 * @param int                $offset Weeks ahead (0 is this week).
+	 * @return \DateTimeImmutable
+	 */
+	public static function week_after( \DateTimeImmutable $now, $offset ) {
+		return Schedule::week_start( $now )->modify( '+' . ( (int) $offset * 7 + 2 ) . ' days' )->setTime( 12, 0, 0 );
+	}
+
+	/**
+	 * Post dates for a puzzle: its week's Monday at midnight, site time, so
+	 * WordPress shows puzzles in week order and puts a scheduled one live then.
+	 *
+	 * @param \DateTimeImmutable $week_start Monday 00:00 of the puzzle's week, site time.
+	 * @return array
+	 */
+	public static function post_dates( \DateTimeImmutable $week_start ) {
+		return array(
+			'post_date'     => $week_start->format( 'Y-m-d H:i:s' ),
+			'post_date_gmt' => $week_start->setTimezone( new \DateTimeZone( 'UTC' ) )->format( 'Y-m-d H:i:s' ),
+			'edit_date'     => true,
+		);
+	}
+
+	/**
+	 * Status a puzzle should be saved with.
+	 *
+	 * A new puzzle is published when auto-publish is on and a draft when it
+	 * is off. A puzzle for a week that hasn't started is scheduled rather than
+	 * published, so it stays hidden until its Monday. A new grid for an already
+	 * scheduled puzzle goes back to a draft while auto-publish is off, so
+	 * someone checks the new grid first. Other existing puzzles keep their status.
+	 *
+	 * @param bool               $auto_publish    Auto-publish setting.
+	 * @param string             $existing_status Status of the puzzle being remade, or ''.
+	 * @param \DateTimeImmutable $week_start      Monday 00:00 of the puzzle's week.
+	 * @param \DateTimeImmutable $now             Current time.
+	 * @return string
+	 */
+	public static function status_for( $auto_publish, $existing_status, \DateTimeImmutable $week_start, \DateTimeImmutable $now ) {
+		if ( '' === (string) $existing_status || 'future' === $existing_status ) {
+			$status = $auto_publish ? 'publish' : 'draft';
+		} else {
+			$status = $existing_status;
+		}
+		if ( 'publish' === $status && $week_start > $now ) {
+			$status = 'future';
+		}
+		return $status;
 	}
 
 	/**
@@ -192,20 +267,25 @@ class Crossword {
 	}
 
 	/**
-	 * Make the puzzle for the week of $now if it doesn't exist.
+	 * Make the puzzle for the week that holds $week if it doesn't exist.
 	 *
-	 * @param \DateTimeImmutable $now      Any moment in the week.
-	 * @param bool               $new_grid Replace an existing draft with a new grid.
+	 * @param \DateTimeImmutable      $week     Any moment in the puzzle's week, site time.
+	 * @param bool                    $new_grid Replace an unpublished puzzle with a new grid.
+	 * @param \DateTimeImmutable|null $now      Current time; defaults to now.
 	 * @return int|\WP_Error Post id.
 	 */
-	public function ensure_week( \DateTimeImmutable $now, $new_grid = false ) {
-		$week_key = Schedule::week_key( $now );
+	public function ensure_week( \DateTimeImmutable $week, $new_grid = false, ?\DateTimeImmutable $now = null ) {
+		$now      = $now ? $now : $this->now();
+		$week_key = Schedule::week_key( $week );
 		$existing = $this->find_week( $week_key );
 		if ( $existing && ! $new_grid ) {
 			return $existing;
 		}
 		if ( $existing && 'publish' === get_post_status( $existing ) ) {
-			return new \WP_Error( 'w3pie_published', __( 'This week\'s puzzle is already published, so it was left as it is.', 'w3pie-games' ) );
+			return new \WP_Error( 'w3pie_published', __( 'That week\'s puzzle is already published, so it was left as it is.', 'w3pie-games' ) );
+		}
+		if ( Schedule::week_start( $week ) < Schedule::week_start( $now ) ) {
+			return new \WP_Error( 'w3pie_past', __( 'That week is over, so no puzzle was made for it.', 'w3pie-games' ) );
 		}
 
 		if ( ! $this->lock() ) {
@@ -214,30 +294,32 @@ class Crossword {
 
 		try {
 			$s          = $this->settings->all();
-			$week_start = Schedule::week_start( $now );
-			$level      = $existing ? (string) get_post_meta( $existing, self::META_LEVEL, true ) : Schedule::level_for( $now, $s['crossword_levels'] );
+			$week_start = Schedule::week_start( $week );
+			$level      = $existing ? (string) get_post_meta( $existing, self::META_LEVEL, true ) : Schedule::level_for( $week, $s['crossword_levels'] );
 			if ( ! in_array( $level, Question_Bank::LEVELS, true ) ) {
-				$level = Schedule::level_for( $now, $s['crossword_levels'] );
+				$level = Schedule::level_for( $week, $s['crossword_levels'] );
 			}
 			$salt    = $existing ? (int) get_post_meta( $existing, self::META_SALT, true ) + 1 : 0;
 			$seed    = Schedule::seed( $week_key, $level, $salt );
 			$builder = new Puzzle_Builder( $this->bank );
-			$puzzle  = $builder->build( $level, $week_key, $week_start->format( 'Y-m-d' ), $s['crossword_words'], $seed, $this->recent_question_ids( $level, $existing ) );
+			$puzzle  = $builder->build( $level, $week_key, $week_start->format( 'Y-m-d' ), $s['crossword_words'], $seed, $this->recent_question_ids( $level, $week_start, $existing ) );
 
 			if ( empty( $puzzle['entries'] ) ) {
 				return new \WP_Error( 'w3pie_empty', __( 'No crossword could be made from the question pool.', 'w3pie-games' ) );
 			}
 
-			$post = array(
-				'post_type'    => self::POST_TYPE,
-				'post_title'   => self::puzzle_title( $puzzle['levelLabel'], $week_start ),
-				'post_content' => '<!-- wp:w3pie/crossword /-->',
-				'post_status'  => $s['crossword_auto_publish'] ? 'publish' : 'draft',
+			$post = array_merge(
+				array(
+					'post_type'    => self::POST_TYPE,
+					'post_title'   => self::puzzle_title( $puzzle['levelLabel'], $week_start ),
+					'post_content' => '<!-- wp:w3pie/crossword /-->',
+					'post_status'  => self::status_for( $s['crossword_auto_publish'], $existing ? (string) get_post_status( $existing ) : '', $week_start, $now ),
+				),
+				self::post_dates( $week_start )
 			);
 			if ( $existing ) {
-				$post['ID']          = $existing;
-				$post['post_status'] = get_post_status( $existing );
-				$id                  = wp_update_post( wp_slash( $post ), true );
+				$post['ID'] = $existing;
+				$id         = wp_update_post( wp_slash( $post ), true );
 			} else {
 				$id = wp_insert_post( wp_slash( $post ), true );
 			}
@@ -264,22 +346,35 @@ class Crossword {
 	}
 
 	/**
-	 * Question ids from the last few puzzles of a level.
+	 * Question ids from the last few puzzles of a level in the weeks before
+	 * $week_start. Goes by each puzzle's week, not when it was made, so a
+	 * puzzle made ahead doesn't count as earlier than the weeks before it.
 	 *
-	 * @param string $level   Level slug.
-	 * @param int    $exclude Post id to skip.
+	 * @param string             $level      Level slug.
+	 * @param \DateTimeImmutable $week_start Monday of the week being made.
+	 * @param int                $exclude    Post id to skip.
 	 * @return string[]
 	 */
-	private function recent_question_ids( $level, $exclude = 0 ) {
+	private function recent_question_ids( $level, \DateTimeImmutable $week_start, $exclude = 0 ) {
 		$ids  = get_posts(
 			array(
 				'post_type'        => self::POST_TYPE,
 				'post_status'      => array( 'publish', 'draft', 'pending', 'future', 'private' ),
-				'meta_key'         => self::META_LEVEL, // phpcs:ignore WordPress.DB.SlowDBQuery
-				'meta_value'       => $level, // phpcs:ignore WordPress.DB.SlowDBQuery
+				'meta_query'       => array( // phpcs:ignore WordPress.DB.SlowDBQuery
+					'relation'   => 'AND',
+					'level'      => array(
+						'key'   => self::META_LEVEL,
+						'value' => $level,
+					),
+					'week_start' => array(
+						'key'     => self::META_WEEK_START,
+						'value'   => $week_start->format( 'Y-m-d' ),
+						'compare' => '<',
+						'type'    => 'DATE',
+					),
+				),
 				'post__not_in'     => $exclude ? array( (int) $exclude ) : array(),
-				'orderby'          => 'date',
-				'order'            => 'DESC',
+				'orderby'          => array( 'week_start' => 'DESC' ),
 				'posts_per_page'   => self::AVOID_RECENT,
 				'fields'           => 'ids',
 				'suppress_filters' => true,
@@ -328,6 +423,38 @@ class Crossword {
 			wp_trash_post( $id );
 		}
 		return count( $old );
+	}
+
+	/**
+	 * Put live any scheduled puzzle whose week has started. WordPress normally
+	 * does this on its own at the scheduled time; this catches a missed one,
+	 * which happens on quiet sites where WP-Cron runs late.
+	 *
+	 * @param \DateTimeImmutable $now Current time.
+	 * @return int Number put live.
+	 */
+	public function publish_due( \DateTimeImmutable $now ) {
+		$due = get_posts(
+			array(
+				'post_type'        => self::POST_TYPE,
+				'post_status'      => 'future',
+				'meta_query'       => array( // phpcs:ignore WordPress.DB.SlowDBQuery
+					array(
+						'key'     => self::META_WEEK_START,
+						'value'   => Schedule::week_start( $now )->format( 'Y-m-d' ),
+						'compare' => '<=',
+						'type'    => 'DATE',
+					),
+				),
+				'fields'           => 'ids',
+				'posts_per_page'   => 20,
+				'suppress_filters' => true,
+			)
+		);
+		foreach ( $due as $id ) {
+			wp_publish_post( $id );
+		}
+		return count( $due );
 	}
 
 	/**
@@ -524,7 +651,14 @@ class Crossword {
 					echo esc_html( sprintf( __( 'Week of %s', 'w3pie-games' ), $week ) );
 					?>
 				</span>
-				<?php if ( 'publish' !== get_post_status( $post_id ) ) : ?>
+				<?php if ( 'future' === get_post_status( $post_id ) ) : ?>
+					<span class="w3pie-crossword__draft">
+						<?php
+						/* translators: %s: date the puzzle goes live */
+						echo esc_html( sprintf( __( 'Scheduled to go live %s: only editors can see this', 'w3pie-games' ), $week ) );
+						?>
+					</span>
+				<?php elseif ( 'publish' !== get_post_status( $post_id ) ) : ?>
 					<span class="w3pie-crossword__draft"><?php esc_html_e( 'Draft: only editors can see this', 'w3pie-games' ); ?></span>
 				<?php endif; ?>
 			</div>
@@ -637,57 +771,154 @@ class Crossword {
 	/* ------------------------------------------------------------------ */
 
 	/**
-	 * Tools on the settings page.
+	 * How a puzzle's status reads on the settings page.
+	 *
+	 * @param string $status Post status, or '' when the week has no puzzle.
+	 * @param string $date   Date the puzzle's week starts, formatted.
+	 * @return string
+	 */
+	public static function status_text( $status, $date ) {
+		switch ( (string) $status ) {
+			case '':
+				return __( 'Not made yet', 'w3pie-games' );
+			case 'draft':
+			case 'pending':
+				return __( 'Draft, waiting for your check', 'w3pie-games' );
+			case 'future':
+				/* translators: %s: date */
+				return sprintf( __( 'Scheduled, goes live %s', 'w3pie-games' ), $date );
+			case 'publish':
+				return __( 'Live', 'w3pie-games' );
+			default:
+				return ucfirst( (string) $status );
+		}
+	}
+
+	/**
+	 * Weeks shown on the settings page: this week and the coming ones.
+	 *
+	 * @return int Number of coming weeks.
+	 */
+	private function weeks_shown() {
+		return max( 4, (int) $this->settings->get( 'crossword_weeks_ahead' ) );
+	}
+
+	/**
+	 * One small button form for the settings page.
+	 *
+	 * @param string $action Admin-post action.
+	 * @param array  $fields Hidden fields.
+	 * @param string $label  Button text.
+	 */
+	private function button_form( $action, array $fields, $label ) {
+		echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '" style="display:inline-block;margin:0 .5em .25em 0">';
+		echo '<input type="hidden" name="action" value="' . esc_attr( $action ) . '" />';
+		foreach ( $fields as $key => $value ) {
+			echo '<input type="hidden" name="' . esc_attr( $key ) . '" value="' . esc_attr( $value ) . '" />';
+		}
+		wp_nonce_field( $action );
+		submit_button( $label, 'secondary small', 'submit', false );
+		echo '</form>';
+	}
+
+	/**
+	 * Tools on the settings page: this week's puzzle and the coming weeks'.
 	 */
 	public function settings_tools() {
-		$now      = $this->now();
-		$week_key = Schedule::week_key( $now );
-		$id       = $this->find_week( $week_key );
-		$level    = Schedule::level_for( $now, $this->settings->get( 'crossword_levels' ) );
+		$now    = $this->now();
+		$levels = $this->settings->get( 'crossword_levels' );
+		$format = get_option( 'date_format', 'F j, Y' );
 		?>
-		<h2><?php esc_html_e( 'This week\'s crossword', 'w3pie-games' ); ?></h2>
-		<p>
-			<?php
-			if ( $id ) {
-				printf(
-					/* translators: 1: week key, 2: post status */
-					esc_html__( 'Week %1$s has a puzzle (%2$s).', 'w3pie-games' ),
-					esc_html( $week_key ),
-					esc_html( get_post_status( $id ) )
-				);
-				echo ' <a href="' . esc_url( get_edit_post_link( $id ) ) . '">' . esc_html__( 'Edit', 'w3pie-games' ) . '</a> | <a href="' . esc_url( get_preview_post_link( $id ) ) . '">' . esc_html__( 'Preview', 'w3pie-games' ) . '</a>';
-			} else {
-				printf(
-					/* translators: 1: week key, 2: level */
-					esc_html__( 'Week %1$s has no puzzle yet. It will be a %2$s puzzle.', 'w3pie-games' ),
-					esc_html( $week_key ),
-					esc_html( Question_Bank::level_label( $level ) )
-				);
-			}
-			?>
-		</p>
-		<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" style="display:inline-block;margin-right:1em">
-			<input type="hidden" name="action" value="w3pie_crossword_generate" />
-			<?php wp_nonce_field( 'w3pie_crossword_generate' ); ?>
-			<?php if ( ! $id ) : ?>
-				<?php submit_button( __( 'Make this week\'s puzzle now', 'w3pie-games' ), 'secondary', 'submit', false ); ?>
-			<?php elseif ( 'publish' !== get_post_status( $id ) ) : ?>
-				<input type="hidden" name="new_grid" value="1" />
-				<?php submit_button( __( 'Replace the draft with a new grid', 'w3pie-games' ), 'secondary', 'submit', false ); ?>
-			<?php endif; ?>
-		</form>
+		<h2><?php esc_html_e( 'This week and coming weeks', 'w3pie-games' ); ?></h2>
+		<p class="description"><?php esc_html_e( 'Make a coming week\'s puzzle now to check it early. It stays hidden until its week starts. Schedule it once it looks right and it goes live on its own that Monday.', 'w3pie-games' ); ?></p>
+		<table class="widefat striped" style="max-width:60em">
+			<thead>
+				<tr>
+					<th><?php esc_html_e( 'Week', 'w3pie-games' ); ?></th>
+					<th><?php esc_html_e( 'Level', 'w3pie-games' ); ?></th>
+					<th><?php esc_html_e( 'Status', 'w3pie-games' ); ?></th>
+					<th><?php esc_html_e( 'Actions', 'w3pie-games' ); ?></th>
+				</tr>
+			</thead>
+			<tbody>
+				<?php
+				for ( $i = 0; $i <= $this->weeks_shown(); $i++ ) :
+					$week   = self::week_after( $now, $i );
+					$start  = Schedule::week_start( $week );
+					$id     = $this->find_week( Schedule::week_key( $week ) );
+					$status = $id ? (string) get_post_status( $id ) : '';
+					$level  = $id ? (string) get_post_meta( $id, self::META_LEVEL, true ) : Schedule::level_for( $week, $levels );
+					$date   = wp_date( $format, $start->getTimestamp() );
+					?>
+					<tr>
+						<td>
+							<?php
+							echo esc_html( $date );
+							if ( 0 === $i ) {
+								echo ' <em>' . esc_html__( '(this week)', 'w3pie-games' ) . '</em>';
+							}
+							?>
+						</td>
+						<td><?php echo esc_html( Question_Bank::level_label( $level ) ); ?></td>
+						<td><?php echo esc_html( self::status_text( $status, $date ) ); ?></td>
+						<td>
+							<?php
+							if ( $id ) {
+								echo '<a href="' . esc_url( get_edit_post_link( $id ) ) . '">' . esc_html__( 'Edit', 'w3pie-games' ) . '</a> | <a href="' . esc_url( get_preview_post_link( $id ) ) . '">' . esc_html__( 'Preview', 'w3pie-games' ) . '</a><br />';
+							}
+							if ( ! $id ) {
+								$this->button_form( 'w3pie_crossword_generate', array( 'week' => $i ), __( 'Make it now', 'w3pie-games' ) );
+							} elseif ( 'publish' !== $status ) {
+								$this->button_form(
+									'w3pie_crossword_generate',
+									array(
+										'week'     => $i,
+										'new_grid' => 1,
+									),
+									__( 'Make a new grid', 'w3pie-games' )
+								);
+								if ( in_array( $status, array( 'draft', 'pending' ), true ) ) {
+									$this->button_form( 'w3pie_crossword_schedule', array( 'post' => $id ), 0 === $i ? __( 'Publish it', 'w3pie-games' ) : __( 'Schedule it', 'w3pie-games' ) );
+								}
+							}
+							?>
+						</td>
+					</tr>
+				<?php endfor; ?>
+			</tbody>
+		</table>
 		<?php
 	}
 
 	/**
-	 * Settings page button handler.
+	 * Week offset from a settings page form: 0 for this week, up to the
+	 * most weeks ahead allowed.
+	 *
+	 * @param mixed $raw Raw value.
+	 * @return int|null Null when out of range.
+	 */
+	public static function week_offset( $raw ) {
+		if ( ! is_scalar( $raw ) || ! preg_match( '/^\d+$/', (string) $raw ) ) {
+			return null;
+		}
+		$offset = (int) $raw;
+		return $offset <= Settings::MAX_WEEKS_AHEAD ? $offset : null;
+	}
+
+	/**
+	 * Settings page button: make or remake a week's puzzle.
 	 */
 	public function handle_generate() {
 		if ( ! current_user_can( Settings::CAPABILITY ) ) {
 			wp_die( esc_html__( 'You can\'t do that.', 'w3pie-games' ), 403 );
 		}
 		check_admin_referer( 'w3pie_crossword_generate' );
-		$result = $this->ensure_week( $this->now(), ! empty( $_POST['new_grid'] ) );
+		$offset = self::week_offset( isset( $_POST['week'] ) ? wp_unslash( $_POST['week'] ) : 0 ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- checked as digits.
+		if ( null === $offset ) {
+			wp_die( esc_html__( 'That week is too far ahead.', 'w3pie-games' ) );
+		}
+		$now    = $this->now();
+		$result = $this->ensure_week( self::week_after( $now, $offset ), ! empty( $_POST['new_grid'] ), $now );
 		if ( is_wp_error( $result ) ) {
 			wp_die( esc_html( $result->get_error_message() ) );
 		}
@@ -696,22 +927,97 @@ class Crossword {
 	}
 
 	/**
-	 * Remind editors when this week's puzzle is waiting as a draft.
+	 * Settings page button: approve a checked draft. A coming week's puzzle
+	 * is scheduled for its Monday; this week's is published now.
+	 *
+	 * @param int                     $post_id Puzzle id.
+	 * @param \DateTimeImmutable|null $now     Current time; defaults to now.
+	 * @return int|\WP_Error Post id.
+	 */
+	public function schedule_puzzle( $post_id, ?\DateTimeImmutable $now = null ) {
+		$now     = $now ? $now : $this->now();
+		$post_id = (int) $post_id;
+		if ( self::POST_TYPE !== get_post_type( $post_id ) || ! in_array( get_post_status( $post_id ), array( 'draft', 'pending' ), true ) ) {
+			return new \WP_Error( 'w3pie_not_draft', __( 'Only a draft crossword can be scheduled.', 'w3pie-games' ) );
+		}
+		$start = (string) get_post_meta( $post_id, self::META_WEEK_START, true );
+		if ( ! preg_match( '/^\d{4}-\d{2}-\d{2}$/', $start ) ) {
+			return new \WP_Error( 'w3pie_no_week', __( 'This crossword has no week saved.', 'w3pie-games' ) );
+		}
+		$week_start = new \DateTimeImmutable( $start . ' 00:00:00', $now->getTimezone() );
+		if ( $week_start < Schedule::week_start( $now ) ) {
+			return new \WP_Error( 'w3pie_past', __( 'That week is over, so it was left as a draft.', 'w3pie-games' ) );
+		}
+		$post = array_merge(
+			array(
+				'ID'          => $post_id,
+				'post_status' => $week_start > $now ? 'future' : 'publish',
+			),
+			self::post_dates( $week_start )
+		);
+		return wp_update_post( $post, true );
+	}
+
+	/**
+	 * Settings page button handler for schedule_puzzle().
+	 */
+	public function handle_schedule() {
+		if ( ! current_user_can( Settings::CAPABILITY ) ) {
+			wp_die( esc_html__( 'You can\'t do that.', 'w3pie-games' ), 403 );
+		}
+		check_admin_referer( 'w3pie_crossword_schedule' );
+		$post_id = isset( $_POST['post'] ) ? absint( $_POST['post'] ) : 0;
+		if ( ! current_user_can( 'publish_post', $post_id ) ) {
+			wp_die( esc_html__( 'You can\'t do that.', 'w3pie-games' ), 403 );
+		}
+		$result = $this->schedule_puzzle( $post_id );
+		if ( is_wp_error( $result ) ) {
+			wp_die( esc_html( $result->get_error_message() ) );
+		}
+		wp_safe_redirect( admin_url( Plugin::MENU_SLUG . '&page=' . Settings::PAGE_SLUG ) );
+		exit;
+	}
+
+	/**
+	 * Remind editors when this week's puzzle, or a coming week's, is a draft
+	 * waiting for a check.
 	 */
 	public function draft_notice() {
 		if ( ! current_user_can( 'edit_posts' ) ) {
 			return;
 		}
-		$id = $this->find_week( Schedule::week_key( $this->now() ) );
-		if ( ! $id || ! in_array( get_post_status( $id ), array( 'draft', 'pending' ), true ) ) {
-			return;
+		$now = $this->now();
+		$id  = $this->find_week( Schedule::week_key( $now ) );
+		if ( $id && in_array( get_post_status( $id ), array( 'draft', 'pending' ), true ) ) {
+			printf(
+				'<div class="notice notice-info"><p>%s <a href="%s">%s</a></p></div>',
+				esc_html__( 'This week\'s W3PIE crossword is a draft waiting for review.', 'w3pie-games' ),
+				esc_url( get_edit_post_link( $id ) ),
+				esc_html__( 'Review it', 'w3pie-games' )
+			);
 		}
-		printf(
-			'<div class="notice notice-info"><p>%s <a href="%s">%s</a></p></div>',
-			esc_html__( 'This week\'s W3PIE crossword is a draft waiting for review.', 'w3pie-games' ),
-			esc_url( get_edit_post_link( $id ) ),
-			esc_html__( 'Review it', 'w3pie-games' )
-		);
+		$waiting = 0;
+		$ahead   = (int) $this->settings->get( 'crossword_weeks_ahead' );
+		for ( $i = 1; $i <= $ahead; $i++ ) {
+			$next = $this->find_week( Schedule::week_key( self::week_after( $now, $i ) ) );
+			if ( $next && in_array( get_post_status( $next ), array( 'draft', 'pending' ), true ) ) {
+				++$waiting;
+			}
+		}
+		if ( $waiting ) {
+			printf(
+				'<div class="notice notice-info"><p>%s <a href="%s">%s</a></p></div>',
+				esc_html(
+					sprintf(
+						/* translators: %d: number of puzzles */
+						_n( '%d coming W3PIE crossword is a draft waiting for your check.', '%d coming W3PIE crosswords are drafts waiting for your check.', $waiting, 'w3pie-games' ),
+						$waiting
+					)
+				),
+				esc_url( admin_url( Plugin::MENU_SLUG . '&page=' . Settings::PAGE_SLUG ) ),
+				esc_html__( 'See them', 'w3pie-games' )
+			);
+		}
 	}
 
 	/**

@@ -33,14 +33,97 @@ function get_post_meta( $id, $key, $single = false ) {
 	return $p && isset( $p['meta'][ $key ] ) ? $p['meta'][ $key ] : '';
 }
 function current_user_can( $cap ) { return $GLOBALS['w3pie_test']['can']; }
+function w3pie_test_meta_match( $meta, $clause ) {
+	if ( ! isset( $meta[ $clause['key'] ] ) ) {
+		return false;
+	}
+	$have = (string) $meta[ $clause['key'] ];
+	$want = (string) $clause['value'];
+	switch ( isset( $clause['compare'] ) ? $clause['compare'] : '=' ) {
+		case '<':
+			return strcmp( $have, $want ) < 0;
+		case '<=':
+			return strcmp( $have, $want ) <= 0;
+		default:
+			return $have === $want;
+	}
+}
 function get_posts( $args ) {
-	$out = array();
-	foreach ( $GLOBALS['w3pie_test']['posts'] as $id => $p ) {
-		if ( $p['post_type'] === $args['post_type'] && in_array( $p['post_status'], (array) $args['post_status'], true ) ) {
-			$out[] = $id;
+	$clauses = array();
+	if ( isset( $args['meta_key'], $args['meta_value'] ) ) {
+		$clauses['_'] = array( 'key' => $args['meta_key'], 'value' => $args['meta_value'] );
+	}
+	if ( isset( $args['meta_query'] ) ) {
+		foreach ( $args['meta_query'] as $name => $clause ) {
+			if ( is_array( $clause ) ) {
+				$clauses[ $name ] = $clause;
+			}
 		}
 	}
-	rsort( $out );
+	$skip = isset( $args['post__not_in'] ) ? $args['post__not_in'] : array();
+	$out  = array();
+	foreach ( $GLOBALS['w3pie_test']['posts'] as $id => $p ) {
+		if ( $p['post_type'] !== $args['post_type'] || ! in_array( $p['post_status'], (array) $args['post_status'], true ) || in_array( $id, $skip, true ) ) {
+			continue;
+		}
+		foreach ( $clauses as $clause ) {
+			if ( ! w3pie_test_meta_match( isset( $p['meta'] ) ? $p['meta'] : array(), $clause ) ) {
+				continue 2;
+			}
+		}
+		$out[] = $id;
+	}
+	if ( isset( $args['orderby'] ) && is_array( $args['orderby'] ) ) {
+		$by  = $clauses[ key( $args['orderby'] ) ]['key'];
+		$all = $GLOBALS['w3pie_test']['posts'];
+		usort( $out, function ( $a, $b ) use ( $by, $all ) {
+			return strcmp( $all[ $b ]['meta'][ $by ], $all[ $a ]['meta'][ $by ] );
+		} );
+	} elseif ( isset( $args['orderby'] ) && 'date' === $args['orderby'] ) {
+		$all = $GLOBALS['w3pie_test']['posts'];
+		usort( $out, function ( $a, $b ) use ( $all ) {
+			$da = isset( $all[ $a ]['post_date'] ) ? $all[ $a ]['post_date'] : '';
+			$db = isset( $all[ $b ]['post_date'] ) ? $all[ $b ]['post_date'] : '';
+			return strcmp( $db, $da ) ?: $b - $a;
+		} );
+	} else {
+		rsort( $out );
+	}
 	return array_slice( $out, 0, isset( $args['posts_per_page'] ) ? $args['posts_per_page'] : 10 );
 }
+class WP_Error {
+	public $code;
+	public $message;
+	public function __construct( $code = '', $message = '' ) { $this->code = $code; $this->message = $message; }
+	public function get_error_code() { return $this->code; }
+	public function get_error_message() { return $this->message; }
+}
+function is_wp_error( $v ) { return $v instanceof WP_Error; }
+function wp_slash( $v ) { return $v; }
+function wp_unslash( $v ) { return $v; }
+function add_option( $k, $v ) {
+	if ( array_key_exists( $k, $GLOBALS['w3pie_test']['options'] ) ) {
+		return false;
+	}
+	$GLOBALS['w3pie_test']['options'][ $k ] = $v;
+	return true;
+}
+function delete_option( $k ) { unset( $GLOBALS['w3pie_test']['options'][ $k ] ); return true; }
+function do_action() {}
+function w3pie_test_save_post( $post ) {
+	$id   = isset( $post['ID'] ) ? (int) $post['ID'] : ( $GLOBALS['w3pie_test']['posts'] ? max( array_keys( $GLOBALS['w3pie_test']['posts'] ) ) + 1 : 1 );
+	$have = isset( $GLOBALS['w3pie_test']['posts'][ $id ] ) ? $GLOBALS['w3pie_test']['posts'][ $id ] : array( 'meta' => array() );
+	foreach ( array( 'post_type', 'post_status', 'post_title', 'post_date', 'post_date_gmt' ) as $k ) {
+		if ( isset( $post[ $k ] ) ) {
+			$have[ $k ] = $post[ $k ];
+		}
+	}
+	$GLOBALS['w3pie_test']['posts'][ $id ] = $have;
+	return $id;
+}
+function wp_insert_post( $post ) { return w3pie_test_save_post( $post ); }
+function wp_update_post( $post ) { return w3pie_test_save_post( $post ); }
+function update_post_meta( $id, $key, $value ) { $GLOBALS['w3pie_test']['posts'][ $id ]['meta'][ $key ] = $value; return true; }
+function wp_trash_post( $id ) { $GLOBALS['w3pie_test']['posts'][ $id ]['post_status'] = 'trash'; }
+function wp_publish_post( $id ) { $GLOBALS['w3pie_test']['posts'][ $id ]['post_status'] = 'publish'; }
 function shortcode_atts( $pairs, $atts ) { return array_merge( $pairs, array_intersect_key( (array) $atts, $pairs ) ); }

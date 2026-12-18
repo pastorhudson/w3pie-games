@@ -38,17 +38,36 @@ the live site and can be left in or removed from the zip.
 
 ## First puzzle
 
-The plugin checks once a day and makes the current week's puzzle if it is
-missing. Weeks start on Monday in the site's time zone.
+The plugin checks once a day. It makes the current week's puzzle if it is
+missing, and the coming weeks' puzzles too (next week's by default, see
+**Weeks to make ahead** below). Weeks start on Monday in the site's time zone.
 
-To make one straight away, go to **W3PIE Games > Settings** and press
-**Make this week's puzzle now**.
+To make one straight away, go to **W3PIE Games > Settings**. The table under
+**This week and coming weeks** lists this week and the next four (or more, if
+you make more ahead). Press **Make it now** on any of those weeks.
 
-Puzzles are saved as posts under **W3PIE Games > Crosswords**. While
-auto-publish is off, each new puzzle is a draft: open it, use **Preview** to
-check the grid and clues, then **Publish**. Editors see a reminder at the top of
-the dashboard while this week's puzzle is waiting. To get a different grid for
-a draft, press **Replace the draft with a new grid** on the settings page.
+Puzzles are saved as posts under **W3PIE Games > Crosswords**, each dated the
+Monday its week starts. While auto-publish is off, each new puzzle is a draft:
+open it, use **Preview** to check the grid and clues, then:
+
+- **This week's puzzle:** press **Publish it** in the table (or **Publish** in
+  the editor).
+- **A coming week's puzzle:** press **Schedule it** in the table (or
+  **Schedule** in the editor). It stays hidden from visitors and goes live by
+  itself at midnight on its Monday.
+
+Editors see a reminder at the top of the dashboard while this week's puzzle,
+or a coming week's, is a draft waiting for a check. To get a different grid for
+a puzzle that isn't live yet, press **Make a new grid**. A new grid for a
+scheduled puzzle goes back to a draft so it gets checked again, unless
+auto-publish is on.
+
+With auto-publish on, this week's puzzle publishes itself and coming weeks'
+puzzles are scheduled for their Mondays, so they still stay hidden until then.
+
+WordPress puts scheduled posts live with its own scheduler, which can run late
+on a quiet site. The plugin's daily check also puts live any scheduled puzzle
+whose week has started, as a backup.
 
 ## Putting the puzzle on the site
 
@@ -70,7 +89,8 @@ Shortcodes work too, for places without blocks:
 
 | Setting | Default | What it does |
 | --- | --- | --- |
-| Publish each new puzzle automatically | Off | Off: new puzzles are drafts for review. On: they publish themselves. |
+| Publish each new puzzle automatically | Off | Off: new puzzles are drafts for review. On: this week's publishes itself and coming weeks' are scheduled for their Mondays. |
+| Weeks to make ahead | 1 | How many coming weeks' puzzles the daily check keeps ready, 0 to 8. 0 makes only the current week's. |
 | Weeks to keep | 12 | Puzzles older than this move to the trash (WordPress keeps the trash for 30 days). 0 keeps all. |
 | Words per puzzle | 20 | 8 to 30. |
 | Levels to rotate | All three | Untick a level to leave it out of the rotation. |
