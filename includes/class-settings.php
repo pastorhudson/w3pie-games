@@ -18,6 +18,9 @@ class Settings {
 	const PAGE_SLUG  = 'w3pie-games-settings';
 	const CAPABILITY = 'manage_options';
 
+	/** Most weeks ahead a puzzle can be made. */
+	const MAX_WEEKS_AHEAD = 8;
+
 	/**
 	 * Defaults for every setting.
 	 *
@@ -27,6 +30,7 @@ class Settings {
 		return array(
 			'crossword_auto_publish'  => false,
 			'crossword_archive_weeks' => 12,
+			'crossword_weeks_ahead'   => 1,
 			'crossword_words'         => 20,
 			'crossword_levels'        => array( 'technician', 'general', 'extra' ),
 			'hamstudy_url_template'   => Question_Bank::DEFAULT_HAMSTUDY_TEMPLATE,
@@ -68,6 +72,9 @@ class Settings {
 
 		$weeks                          = isset( $in['crossword_archive_weeks'] ) ? (int) $in['crossword_archive_weeks'] : $d['crossword_archive_weeks'];
 		$out['crossword_archive_weeks'] = max( 0, min( 520, $weeks ) );
+
+		$ahead                        = isset( $in['crossword_weeks_ahead'] ) ? (int) $in['crossword_weeks_ahead'] : $d['crossword_weeks_ahead'];
+		$out['crossword_weeks_ahead'] = max( 0, min( self::MAX_WEEKS_AHEAD, $ahead ) );
 
 		$words                   = isset( $in['crossword_words'] ) ? (int) $in['crossword_words'] : $d['crossword_words'];
 		$out['crossword_words']  = max( 8, min( 30, $words ) );
@@ -165,7 +172,14 @@ class Settings {
 								<input type="checkbox" name="<?php echo esc_attr( $name ); ?>[crossword_auto_publish]" value="1" <?php checked( $s['crossword_auto_publish'] ); ?> />
 								<?php esc_html_e( 'Publish each new puzzle automatically', 'w3pie-games' ); ?>
 							</label>
-							<p class="description"><?php esc_html_e( 'When this is off, each week\'s puzzle is saved as a draft under W3PIE Games for someone to review and publish.', 'w3pie-games' ); ?></p>
+							<p class="description"><?php esc_html_e( 'When this is off, each puzzle is saved as a draft under W3PIE Games for someone to check. A puzzle for a coming week goes live on its own on that week\'s Monday once it is scheduled.', 'w3pie-games' ); ?></p>
+						</td>
+					</tr>
+					<tr>
+						<th scope="row"><label for="w3pie-weeks-ahead"><?php esc_html_e( 'Weeks to make ahead', 'w3pie-games' ); ?></label></th>
+						<td>
+							<input id="w3pie-weeks-ahead" type="number" min="0" max="<?php echo esc_attr( self::MAX_WEEKS_AHEAD ); ?>" class="small-text" name="<?php echo esc_attr( $name ); ?>[crossword_weeks_ahead]" value="<?php echo esc_attr( $s['crossword_weeks_ahead'] ); ?>" />
+							<p class="description"><?php esc_html_e( 'The daily job keeps this many coming weeks\' puzzles ready, so you can check them before they go live. Each one stays hidden until its Monday. 0 makes only the current week\'s puzzle.', 'w3pie-games' ); ?></p>
 						</td>
 					</tr>
 					<tr>
