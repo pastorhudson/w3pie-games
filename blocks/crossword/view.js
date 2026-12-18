@@ -33,6 +33,7 @@
 		this.buildGrid();
 		this.bindClues();
 		this.bindControls();
+		this.watchReveals();
 		this.restore();
 	}
 
@@ -367,6 +368,48 @@
 		} );
 	};
 
+	/**
+	 * Reveal word and Reveal puzzle stay hidden until the puzzle's week is over.
+	 * The server says how many seconds are left (revealIn). The wait is counted
+	 * from when the page loaded, so a wrong clock on the player's device can't
+	 * show the buttons early.
+	 */
+	Crossword.prototype.watchReveals = function () {
+		var self = this;
+		var wait = Math.max( 0, Number( this.data.revealIn ) || 0 ) * 1000;
+		var loadedAt = Date.now();
+		this.revealButtons = Array.prototype.slice.call( this.root.querySelectorAll( 'button[data-action^="reveal-"]' ) );
+		this.revealLocked = wait > 0;
+		if ( ! this.revealLocked ) {
+			this.revealButtons.forEach( function ( b ) {
+				b.hidden = false;
+			} );
+			return;
+		}
+		function tick() {
+			var left = wait - ( Date.now() - loadedAt );
+			if ( left <= 0 ) {
+				self.unlockReveals();
+				document.removeEventListener( 'visibilitychange', tick );
+				window.removeEventListener( 'focus', tick );
+				return;
+			}
+			window.clearTimeout( self.revealTimer );
+			self.revealTimer = window.setTimeout( tick, Math.min( left + 250, 2147483647 ) );
+		}
+		// Timers can be slowed in background tabs, so look again when the tab comes back.
+		document.addEventListener( 'visibilitychange', tick );
+		window.addEventListener( 'focus', tick );
+		tick();
+	};
+
+	Crossword.prototype.unlockReveals = function () {
+		this.revealLocked = false;
+		this.revealButtons.forEach( function ( b ) {
+			b.hidden = false;
+		} );
+	};
+
 	Crossword.prototype.bindControls = function () {
 		var self = this;
 		this.root.querySelector( '.w3pie-crossword__controls' ).addEventListener( 'click', function ( ev ) {
@@ -375,6 +418,9 @@
 				return;
 			}
 			var action = btn.getAttribute( 'data-action' );
+			if ( self.revealLocked && action.indexOf( 'reveal-' ) === 0 ) {
+				return;
+			}
 			var entry = self.active ? self.active[ self.dir ] : null;
 			if ( ( action === 'check-word' || action === 'reveal-word' ) && ! entry ) {
 				self.status( 'Pick a word in the grid first.' );

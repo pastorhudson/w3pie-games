@@ -111,12 +111,16 @@ following" is shortened to "Which".
   Across and Down. Arrow keys, Tab (next clue), Backspace and Space work on a
   keyboard.
 - Tap a clue to jump to its word. The current clue stays above the grid on phones.
-- **Check word**, **Check puzzle**, **Reveal word**, **Reveal puzzle** and **Clear**.
+- **Check word**, **Check puzzle** and **Clear** on every puzzle. **Reveal word**
+  and **Reveal puzzle** show only on past weeks' puzzles. A week ends at midnight
+  on Monday morning in the site's time zone (Settings > General), and the buttons
+  appear by themselves on a page that's already open when the week ends.
 - Progress is saved in the browser (localStorage) for each puzzle, so players
   can come back later on the same device. Nothing is sent to the server.
 
 The answers are in the page so checking works without the server. That is fine
-for a club puzzle, but it means a determined player can find them.
+for a club puzzle, but it means a determined player can find them, even on the
+current week's puzzle where the reveal buttons are hidden.
 
 ## Later additions
 
@@ -136,10 +140,26 @@ pages under `Plugin::MENU_SLUG`.
 ```
 php tests/run.php              # PHP tests, no other tools needed
 npm install --no-save jsdom    # once, for the browser tests
-node --test tests/js/          # crossword behaviour in a simulated browser
+node --test tests/js/*.test.js  # crossword behaviour in a simulated browser
 ```
 
 Updating the question pools: see `data/pools/SOURCES.md`.
+
+### Local WordPress with Docker (optional)
+
+`docker-compose.yml` and `uploads.ini` are only for trying the plugin on your
+own computer. The live site doesn't use them.
+
+```
+docker compose up -d
+```
+
+Open http://localhost:8080, finish the WordPress setup, then turn on
+**W3PIE Games** under Plugins. This repository is mounted as the plugin folder,
+so code changes show after a reload. `uploads.ini` raises the upload limit to
+1 GB so a copy of the live site can be imported. If you import one, turn off
+outgoing email on the copy first. `docker compose down -v` deletes the local
+site.
 
 ## Files
 
