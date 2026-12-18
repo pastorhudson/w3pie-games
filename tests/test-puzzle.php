@@ -102,4 +102,12 @@ return array(
 		$data = json_decode( html_entity_decode( $m[1], ENT_QUOTES, 'UTF-8' ), true );
 		T::same( 2 * 86400 + 14 * 3600, $data['revealIn'], 'seconds left in the data' );
 	},
+
+	'new puzzle titles name the date without "week of"' => function () {
+		$monday = new DateTimeImmutable( '2026-12-14 00:00:00', wp_timezone() );
+		T::same( 'General Exam Crossword: December 14, 2026', Crossword::puzzle_title( 'General', $monday ) );
+		$GLOBALS['w3pie_test']['options']['date_format'] = 'Y-m-d';
+		T::same( 'Extra Exam Crossword: 2026-12-14', Crossword::puzzle_title( 'Extra', $monday ), 'uses the site date format' );
+		unset( $GLOBALS['w3pie_test']['options']['date_format'] );
+	},
 );
