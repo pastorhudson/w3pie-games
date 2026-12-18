@@ -86,15 +86,40 @@
 	pointer-events: none;
 }
 
-.w3pie-crossword__input {
+/*
+ * The letter boxes are text inputs, and themes style text inputs (background,
+ * border, shadow, padding, height, rounded corners), often again on :focus.
+ * That paints over the cell's highlight. This longer selector outranks theme
+ * rules such as input[type="text"]:focus, and the few properties that hide the
+ * highlight are !important so a theme rule with an ID can't win either.
+ */
+.w3pie-crossword .w3pie-crossword__cell input.w3pie-crossword__input,
+.w3pie-crossword .w3pie-crossword__cell input.w3pie-crossword__input:hover,
+.w3pie-crossword .w3pie-crossword__cell input.w3pie-crossword__input:focus,
+.w3pie-crossword .w3pie-crossword__cell input.w3pie-crossword__input:focus-visible,
+.w3pie-crossword .w3pie-crossword__cell input.w3pie-crossword__input:active {
 	all: unset;
-	box-sizing: border-box;
+	-webkit-appearance: none !important;
+	appearance: none !important;
+	background: transparent !important;
+	border: 0 !important;
+	border-radius: 0 !important;
+	box-shadow: none !important;
+	outline: none !important;
+	margin: 0 !important;
+	min-width: 0 !important;
+	max-width: none !important;
+	min-height: 0 !important;
+	box-sizing: border-box !important;
 	display: block;
-	width: 100%;
-	height: 100%;
-	padding-top: calc(var(--w3pie-cell) * 0.18);
+	width: 100% !important;
+	height: 100% !important;
+	padding: calc(var(--w3pie-cell) * 0.18) 0 0 0 !important;
 	text-align: center;
 	text-transform: uppercase;
+	text-indent: 0;
+	letter-spacing: normal;
+	font-family: inherit;
 	font-weight: 700;
 	/* 16px or more stops phones from zooming in on focus. */
 	font-size: max(16px, calc(var(--w3pie-cell) * 0.55));
@@ -102,12 +127,13 @@
 	color: #1d2327;
 	caret-color: transparent;
 	cursor: pointer;
+	transition: none;
 }
 
-.w3pie-crossword__cell.is-word { background: var(--w3pie-word); }
-.w3pie-crossword__cell.is-active { background: var(--w3pie-active); }
-.w3pie-crossword__cell.is-wrong .w3pie-crossword__input { color: var(--w3pie-wrong); text-decoration: line-through; }
-.w3pie-crossword__cell.is-revealed .w3pie-crossword__input { color: var(--w3pie-revealed); }
+.w3pie-crossword .w3pie-crossword__cell.is-word { background: var(--w3pie-word); }
+.w3pie-crossword .w3pie-crossword__cell.is-active { background: var(--w3pie-active); }
+.w3pie-crossword .w3pie-crossword__cell.is-wrong input.w3pie-crossword__input { color: var(--w3pie-wrong); text-decoration: line-through; }
+.w3pie-crossword .w3pie-crossword__cell.is-revealed input.w3pie-crossword__input { color: var(--w3pie-revealed); }
 .w3pie-crossword.is-solved .w3pie-crossword__cell:not(.w3pie-crossword__cell--empty) { box-shadow: 0 0 0 1px var(--w3pie-good); }
 
 .w3pie-crossword__controls {
