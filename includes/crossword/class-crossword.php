@@ -175,6 +175,23 @@ class Crossword {
 	}
 
 	/**
+	 * Title for a new puzzle, such as "General Exam Crossword: December 14, 2026".
+	 * The date is the Monday the puzzle's week starts, in the site's date format.
+	 *
+	 * @param string             $level_label Level name, such as General.
+	 * @param \DateTimeImmutable $week_start  Monday of the puzzle's week.
+	 * @return string
+	 */
+	public static function puzzle_title( $level_label, \DateTimeImmutable $week_start ) {
+		return sprintf(
+			/* translators: 1: level, 2: date the puzzle's week starts */
+			__( '%1$s Exam Crossword: %2$s', 'w3pie-games' ),
+			$level_label,
+			wp_date( get_option( 'date_format', 'F j, Y' ), $week_start->getTimestamp() )
+		);
+	}
+
+	/**
 	 * Make the puzzle for the week of $now if it doesn't exist.
 	 *
 	 * @param \DateTimeImmutable $now      Any moment in the week.
@@ -213,12 +230,7 @@ class Crossword {
 
 			$post = array(
 				'post_type'    => self::POST_TYPE,
-				'post_title'   => sprintf(
-					/* translators: 1: level, 2: date */
-					__( '%1$s Exam Crossword: week of %2$s', 'w3pie-games' ),
-					$puzzle['levelLabel'],
-					wp_date( get_option( 'date_format', 'F j, Y' ), $week_start->getTimestamp() )
-				),
+				'post_title'   => self::puzzle_title( $puzzle['levelLabel'], $week_start ),
 				'post_content' => '<!-- wp:w3pie/crossword /-->',
 				'post_status'  => $s['crossword_auto_publish'] ? 'publish' : 'draft',
 			);
