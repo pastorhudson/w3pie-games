@@ -290,4 +290,28 @@ return array(
 		T::same( 12, Callsign::pick_page( array( array( 'ID' => '12', 'post_type' => 'post' ) ) ), 'a post when no page has it' );
 		$wpdb = null;
 	},
+
+	'practice has every member but the day\'s' => function () {
+		$members = w3pie_test_members( 5 );
+		$game    = w3pie_test_callsign_settings( array( 'callsign_members' => $members ) );
+		$now     = new DateTimeImmutable( '2026-12-18 12:00:00', wp_timezone() );
+		$today   = Daily::pick( $members, '2026-12-18' );
+		$p       = $game->practice_data( '', $now );
+		T::same( '2026-12-18', $p['date'] );
+		T::same( 4, count( $p['members'] ), 'all but today\'s' );
+		$calls = array_map(
+			function ( $m ) use ( $p ) {
+				return Daily::decode( $m['code'], $p['date'] );
+			},
+			$p['members']
+		);
+		T::ok( ! in_array( $today['call'], $calls, true ), 'today\'s member left out' );
+		T::ok( false === strpos( json_encode( $p ), 'K0TAA' ) && false === strpos( json_encode( $p ), $calls[0] ), 'call signs not in plain text' );
+		T::same( strlen( $calls[0] ), $p['members'][0]['length'] );
+		T::same( '2026-12-18', $game->practice_data( '2027-05-01', $now )['date'], 'no looking ahead' );
+		T::same( 4, $game->client_data( '', $now )['practice'], 'the page knows practice has members' );
+		T::ok( false !== strpos( $game->render( $now ), 'data-action="practice"' ), 'Practice button' );
+		$one = w3pie_test_callsign_settings( array( 'callsign_members' => w3pie_test_members( 1 ) ) );
+		T::ok( false === strpos( $one->render( $now ), 'data-action="practice"' ), 'no Practice button with one member' );
+	},
 );

@@ -23,6 +23,8 @@ $now  = new DateTimeImmutable( $date . ' 12:00:00', wp_timezone() );
 $game = new Callsign( new Settings() );
 if ( isset( $argv[2] ) && 'json' === $argv[2] ) {
 	echo json_encode( $game->client_data( '', $now ) );
+} elseif ( isset( $argv[2] ) && 'practice' === $argv[2] ) {
+	echo json_encode( $game->practice_data( '', $now ) );
 } else {
 	echo $game->render( $now );
 }

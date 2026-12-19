@@ -233,6 +233,18 @@ coloured squares, no answer, and a last line with the game page's address
 ("Play at https://...") so friends can play too. Tries and stats are saved in the player's own
 browser, like the crossword.
 
+### Practice
+
+Once today's game is over, won or lost, a **Practice** button shows under the
+result. Practice gives the other members one at a time in a random order,
+with the same board and tries, and a new shuffle once everyone has had a turn.
+**Skip** moves on and shows who it was (for members you don't know), **Next
+member** follows a finished one (Enter works too), and **Back to today's
+game** returns to the day's result. Practice doesn't count toward the daily
+stats or change the copied result, and today's member is left out of it so it
+can't give the day away. The list comes from
+`/wp-json/w3pie-games/v1/callsign/practice?date=YYYY-MM-DD`.
+
 ### Putting it on a page
 
 Add the **W3PIE Call Sign of the Day** block, or the shortcode
