@@ -90,13 +90,28 @@ class Crossword {
 				'has_archive'  => 'crosswords',
 				'rewrite'      => array( 'slug' => 'crossword' ),
 				'show_in_rest' => true,
-				'menu_icon'    => 'dashicons-games',
+				'menu_icon'    => self::menu_icon(),
 				'supports'     => array( 'title', 'editor', 'excerpt' ),
 				// Puzzles come from the schedule or the settings page, not "Add new".
 				'capabilities' => array( 'create_posts' => 'do_not_allow' ),
 				'map_meta_cap' => true,
 			)
 		);
+	}
+
+	/**
+	 * The W3PIE Games admin menu icon: a one-color SVG that WordPress tints to
+	 * match the admin color scheme. Falls back to the games dashicon.
+	 *
+	 * @return string
+	 */
+	public static function menu_icon() {
+		$file = W3PIE_GAMES_DIR . 'assets/icon/menu-icon.svg';
+		$svg  = is_readable( $file ) ? file_get_contents( $file ) : false; // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents
+		if ( ! $svg ) {
+			return 'dashicons-games';
+		}
+		return 'data:image/svg+xml;base64,' . base64_encode( $svg ); // phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.obfuscation_base64_encode
 	}
 
 	/**

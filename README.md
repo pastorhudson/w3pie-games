@@ -77,6 +77,14 @@ The zip holds one `w3pie-games/` folder and leaves out the development files
 (`tests/`, `tools/`, `.github/`, `docker-compose.yml`, `uploads.ini`). To build
 one by hand: `tools/build-release-zip.sh 2026.12.18 dist`.
 
+### Icon
+
+The plugin's icon is in `assets/icon/`: a crossword that reads W3 / PIE with an
+antenna sending out radio waves. `menu-icon.svg` is the one-color version
+WordPress tints for the admin menu; the 128px and 256px PNGs show on the
+Dashboard > Updates screen. To change them, edit `tools/build-icons.py` and run
+`python3 tools/build-icons.py` (it needs `python3 -m pip install cairosvg`).
+
 ## First puzzle
 
 The plugin checks once a day. It makes the current week's puzzle if it is

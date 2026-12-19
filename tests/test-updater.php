@@ -87,6 +87,21 @@ return array(
 		T::same( '2026.12.18.2', $again['version'] );
 		T::same( 1, count( $GLOBALS['w3pie_test']['requests'] ), 'second check uses the cache' );
 		T::same( 'other', $u->check( 'other', array(), 'hello/hello.php' ), 'other plugins left alone' );
+		T::same( 'https://example.test/wp-content/plugins/w3pie-games/assets/icon/icon-128x128.png', $offer['icons']['1x'], 'icon for the Updates screen' );
+		T::same( 'https://example.test/wp-content/plugins/w3pie-games/assets/icon/icon-256x256.png', $offer['icons']['2x'] );
+	},
+
+	'The icon files the updater and admin menu point to exist' => function () {
+		$dir = W3PIE_GAMES_DIR . 'assets/icon/';
+		foreach ( array( 128, 256 ) as $size ) {
+			$info = getimagesize( $dir . "icon-{$size}x{$size}.png" );
+			T::same( array( $size, $size ), array( $info[0], $info[1] ), "{$size}px icon" );
+		}
+		$menu = \W3PIE\Games\Crossword\Crossword::menu_icon();
+		T::ok( 0 === strpos( $menu, 'data:image/svg+xml;base64,' ), 'menu icon is an inline SVG' );
+		$svg = base64_decode( substr( $menu, strlen( 'data:image/svg+xml;base64,' ) ) );
+		T::ok( false !== strpos( $svg, 'viewBox="0 0 20 20"' ), 'sized for the admin menu' );
+		T::ok( false === strpos( $svg, 'stroke' ), 'filled shapes only, so WordPress can tint it' );
 	},
 
 	'GitHub failures are quiet and retried later' => function () {
