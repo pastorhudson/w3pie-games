@@ -10,6 +10,8 @@ Ham radio games for the W3PIE club site (w3pie.org), as one WordPress plugin.
 |---|---|
 | ![Weekly Ham Exam Crossword share picture](assets/share/crossword.png) | ![Call Sign of the Day share picture](assets/share/callsign.png) |
 
+See [Screenshots](#screenshots) for the games on w3pie.org.
+
 The first game is a **weekly ham exam crossword**: about 20 clues taken from the
 FCC amateur exam question pools. Each week moves to the next level (Technician,
 General, Extra), every clue links to that question's explanation on
@@ -28,6 +30,14 @@ The plugin is built so more games can be added later. Every game shares:
 - the **W3PIE Games** admin menu and settings page.
 
 There is no build step. The PHP, JavaScript and CSS run as they are.
+
+## Screenshots
+
+The games on w3pie.org, with the ColorMag theme.
+
+| Call Sign of the Day | Weekly crossword | Printed crossword (PDF) |
+|---|---|---|
+| <img src="docs/screenshots/callsign-game.png" width="260" alt="A finished Call Sign of the Day game: six tries, the answer, stats, and the Copy my result and Practice buttons"> | <img src="docs/screenshots/crossword-web.png" width="260" alt="The General Exam Crossword for the week of December 14, 2026, with two words filled in and the clue list"> | <img src="docs/screenshots/crossword-print.png" width="260" alt="The printed edition: The W3PIE Crossword masthead, clues with question IDs, and the grid"> |
 
 ## Requirements
 
@@ -82,7 +92,7 @@ A GitHub Actions workflow (`.github/workflows/release.yml`) builds the zip:
   to get the plugin zip. Nothing is published for a pull request.
 
 The zip holds one `w3pie-games/` folder and leaves out the development files
-(`tests/`, `tools/`, `.github/`, `docker-compose.yml`, `uploads.ini`). To build
+(`tests/`, `tools/`, `docs/`, `.github/`, `docker-compose.yml`, `uploads.ini`). To build
 one by hand: `tools/build-release-zip.sh 2026.12.18 dist`.
 
 ### Icon
