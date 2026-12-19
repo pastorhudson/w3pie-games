@@ -383,6 +383,32 @@ cached home page still shows the right day. The crossword card shows the
 newest published puzzle as of the last cache purge, so purge LiteSpeed after a
 new puzzle goes live if the home page is cached for long.
 
+### Crossword on another website
+
+A preview of this week's crossword can go on any other website, such as a
+member's own site. **W3PIE Games > Settings** has the code to paste, under
+"Put the crossword on another website":
+
+```html
+<iframe src="https://w3pie.org/?w3pie-games-embed=1" title="W3PIE Games" data-w3pie-games loading="lazy" style="display:block;width:100%;max-width:460px;height:560px;border:0;"></iframe>
+<script src="https://w3pie.org/wp-content/plugins/w3pie-games/assets/js/embed.js" async></script>
+```
+
+- It shows the newest published crossword and moves to the new one each week.
+  Clicking it opens the puzzle on w3pie.org in a new tab.
+- A line with the W3PIE icon says who made it: "A game from W3PIE · Uniontown
+  Amateur Radio Club", from the club name and call sign in Settings.
+- The script fits the frame's height to the preview. Without it the frame
+  stays 560px tall.
+- Add `&title=Play%20the%20W3PIE%20Crossword` to the frame's address for a
+  heading.
+- The page in the frame (`?w3pie-games-embed=1`) has no theme around it, a
+  clear background, and tells search engines not to list it. It allows any
+  website to show it in a frame.
+- Browsers keep w3pie.org's saved games apart from frames on other sites, so
+  the preview there invites people to play but usually doesn't show their
+  progress.
+
 ## Share pictures
 
 When someone posts a link to a crossword or the call sign game on Facebook,
@@ -461,7 +487,7 @@ blocks/crossword/                    crossword block (editor + front end)
 blocks/crossword-archive/            archive list block
 blocks/callsign/                     call sign game block (editor + front end)
 blocks/games-preview/                games preview block for the home page or sidebar
-assets/                              shared CSS and progress store
+assets/                              shared CSS, progress store and the embed scripts
 data/pools/                          Technician, General and Extra pools (JSON)
 tools/build_pools.py                 rebuilds data/pools
 tools/build-release-zip.sh           builds the WordPress zip (used by the release workflow)
