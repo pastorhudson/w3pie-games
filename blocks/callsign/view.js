@@ -222,6 +222,7 @@
 		this.done = false;
 		this.won = false;
 		this.root.style.setProperty( '--w3pie-len', String( data.length ) );
+		this.root.style.setProperty( '--w3pie-rows', String( data.guesses ) );
 		if ( this.nameEl ) {
 			this.nameEl.textContent = data.name;
 		}
