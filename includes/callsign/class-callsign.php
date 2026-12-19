@@ -303,8 +303,8 @@ class Callsign {
 				<span class="w3pie-callsign__date"><?php echo esc_html( wp_date( get_option( 'date_format', 'F j, Y' ), strtotime( $data['date'] . ' 12:00:00' ) ) ); ?></span>
 			</div>
 			<p class="w3pie-callsign__prompt">
-				<?php esc_html_e( 'What is the call sign of', 'w3pie-games' ); ?>
-				<strong class="w3pie-callsign__name"><?php echo esc_html( $data['name'] ); ?></strong>?
+				<span class="w3pie-callsign__ask"><?php esc_html_e( 'What is the call sign of', 'w3pie-games' ); ?></span>
+				<strong class="w3pie-callsign__name"><?php echo esc_html( $data['name'] ); ?></strong><span class="w3pie-callsign__mark">?</span>
 			</p>
 			<p class="w3pie-callsign__hint">
 				<?php

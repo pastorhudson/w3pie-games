@@ -255,3 +255,16 @@ test( 'sizes don\'t depend on the theme\'s root font size', () => {
 test( 'the board knows its rows and columns before the script runs', () => {
 	assert.match( pages.future, new RegExp( 'style="--w3pie-len:' + futureData.length + ';--w3pie-rows:6"' ) );
 } );
+
+test( 'the question stands out: the name gets its own large line', () => {
+	const theme = '<style>html { font-size: 62.5%; } .entry-content p { font-size: 1.4rem; margin: 0 0 30px; } strong { font-size: 1em; }</style><style>' + css + '</style>';
+	const dom = new JSDOM( '<!doctype html><head>' + theme + '</head><body><div class="entry-content">' + pages.future + '</div></body>' );
+	const d = dom.window.document;
+	const style = ( sel ) => dom.window.getComputedStyle( d.querySelector( sel ) );
+	assert.strictEqual( d.querySelector( '.w3pie-callsign__name' ).textContent, futureData.name );
+	assert.strictEqual( style( '.w3pie-callsign__ask' ).display, 'block', 'name starts its own line' );
+	// jsdom can't measure the column, so it gives the smallest size of each clamp().
+	assert.ok( parseFloat( style( '.w3pie-callsign__name' ).fontSize ) >= 30, 'name at least 30px, not the theme\'s 14px' );
+	assert.ok( parseFloat( style( '.w3pie-callsign__prompt' ).fontSize ) >= 18, 'question line at least 18px' );
+	assert.strictEqual( style( '.w3pie-callsign__name' ).fontWeight, '800' );
+} );
