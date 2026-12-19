@@ -229,7 +229,8 @@ call like KA3XYZ gets 6. That gives away the length, which is fair since call
 signs vary. A try must fill every box and have a letter and a digit. Players
 get 6 tries (4 to 8 in the settings). After the game they see the answer, their
 played/won/streak numbers and a **Copy my result** button with a grid of
-coloured squares and no answer. Tries and stats are saved in the player's own
+coloured squares, no answer, and a last line with the game page's address
+("Play at https://...") so friends can play too. Tries and stats are saved in the player's own
 browser, like the crossword.
 
 ### Putting it on a page

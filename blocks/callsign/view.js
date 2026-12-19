@@ -175,7 +175,15 @@
 		return stats.lastWon === today || stats.lastWon === dayBefore( today ) ? stats.streak || 0 : 0;
 	}
 
-	function shareText( data, guesses, won ) {
+	/**
+	 * The page's own address, without anything after ? or #, for sharing.
+	 */
+	function pageUrl() {
+		var loc = window.location;
+		return loc && /^https?:$/.test( loc.protocol ) ? loc.origin + loc.pathname : '';
+	}
+
+	function shareText( data, guesses, won, url ) {
 		var marks = {};
 		marks[ RIGHT ] = '\uD83D\uDFE9';
 		marks[ PLACE ] = '\uD83D\uDFE8';
@@ -190,6 +198,9 @@
 					.join( '' )
 			);
 		} );
+		if ( url ) {
+			lines.push( 'Play at ' + url );
+		}
 		return lines.join( '\n' );
 	}
 
@@ -544,7 +555,7 @@
 	};
 
 	Game.prototype.share = function () {
-		var text = shareText( this.data, this.guesses, this.won );
+		var text = shareText( this.data, this.guesses, this.won, pageUrl() );
 		var self = this;
 		var done = function () {
 			self.status( 'Result copied. Paste it anywhere.' );
@@ -590,6 +601,7 @@
 		updateStats: updateStats,
 		currentStreak: currentStreak,
 		shareText: shareText,
+		pageUrl: pageUrl,
 	};
 
 	if ( document.readyState === 'loading' ) {
