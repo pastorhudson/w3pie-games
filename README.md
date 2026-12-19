@@ -350,6 +350,32 @@ The day's call sign is in the page in a lightly scrambled form so it doesn't
 show in a quick look at the page source. It isn't a secret: call signs are
 public, and anyone who reads the code can find it.
 
+## Games preview (home page or sidebar)
+
+A preview shows today's call sign game and this week's crossword as two cards
+that link to the games. Visitors play on the game pages, not in the preview.
+
+- **Block:** add **W3PIE Games Preview** to the home page, in a "games"
+  section or anywhere else. It has an optional heading.
+- **Sidebar:** add the **W3PIE Games** widget under Appearance > Widgets
+  (classic widgets), or put the block in a block sidebar.
+- **Shortcode:** `[w3pie_games title="Play W3PIE Games"]`.
+
+Each card shows the visitor's own saved progress from this browser:
+
+- **Call sign card:** today's member name, the coloured squares from their
+  tries so far (no letters, so nothing gives the answer away), solved, out of
+  tries, or not started, and their streak.
+- **Crossword card:** the exam level, the week, how much of the grid they've
+  filled in, or that they solved it.
+
+The cards sit side by side when there's room and stack in a narrow sidebar.
+A card is left out when its game isn't set up (no members, no game page, or
+no published puzzle). Today's member is checked again in the browser, so a
+cached home page still shows the right day. The crossword card shows the
+newest published puzzle as of the last cache purge, so purge LiteSpeed after a
+new puzzle goes live if the home page is cached for long.
+
 ## Share pictures
 
 When someone posts a link to a crossword or the call sign game on Facebook,
@@ -422,10 +448,12 @@ includes/class-settings.php          settings page
 includes/class-updater.php           updates from GitHub releases on the Plugins screen
 includes/crossword/                  crossword: generator, schedule, posts, rendering, printed sheet
 includes/callsign/                   call sign game: members list, daily pick, scoring, rendering
+includes/class-games-preview*.php    games preview block, shortcode and sidebar widget
 includes/pdf/                        small PDF writer and font widths for printing
 blocks/crossword/                    crossword block (editor + front end)
 blocks/crossword-archive/            archive list block
 blocks/callsign/                     call sign game block (editor + front end)
+blocks/games-preview/                games preview block for the home page or sidebar
 assets/                              shared CSS and progress store
 data/pools/                          Technician, General and Extra pools (JSON)
 tools/build_pools.py                 rebuilds data/pools

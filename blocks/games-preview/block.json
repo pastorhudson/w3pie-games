@@ -1,0 +1,17 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "w3pie/games-preview",
+	"version": "0.1.0",
+	"title": "W3PIE Games Preview",
+	"category": "widgets",
+	"icon": "games",
+	"description": "Cards for today's call sign game and this week's crossword, linking to each game. Shows the visitor's progress. For the home page or a sidebar.",
+	"keywords": [ "games", "crossword", "call sign", "wordle", "preview", "widget" ],
+	"textdomain": "w3pie-games",
+	"attributes": {
+		"title": { "type": "string", "default": "" }
+	},
+	"supports": { "html": false, "align": [ "wide", "full" ] },
+	"editorScript": "file:./index.js"
+}

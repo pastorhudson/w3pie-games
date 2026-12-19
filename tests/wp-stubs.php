@@ -186,3 +186,4 @@ function get_queried_object_id() { return isset( $GLOBALS['w3pie_test']['queried
 function wp_get_document_title() { return 'Call Sign "Wordle" &#8211; W3PIE'; }
 function get_bloginfo( $k ) { return 'W3PIE'; }
 function get_post_type_archive_link( $t ) { return 'https://example.test/crosswords/'; }
+function get_the_title( $id ) { return isset( $GLOBALS["w3pie_test"]["posts"][ $id ]["post_title"] ) ? $GLOBALS["w3pie_test"]["posts"][ $id ]["post_title"] : ""; }
