@@ -202,6 +202,21 @@ test( 'share text has the grid and no answer', () => {
 	assert.strictEqual( text.split( '\n' ).length, 3 );
 } );
 
+test( 'copied result ends with a link to the game page', async () => {
+	const { w, el, game, api } = page();
+	w.history.replaceState( null, '', '/index.php/w3pie-call-sign-wordle/?ref=x#top' );
+	assert.strictEqual( api.pageUrl(), 'https://w3pie.test/index.php/w3pie-call-sign-wordle/' );
+	let copied = '';
+	Object.defineProperty( w.navigator, 'clipboard', { value: { writeText: ( t ) => { copied = t; return Promise.resolve(); } } } );
+	type( w, game.answer );
+	game.press( 'Enter' );
+	el.querySelector( '[data-action="share"]' ).click();
+	await new Promise( ( r ) => setTimeout( r, 10 ) );
+	const lines = copied.split( '\n' );
+	assert.strictEqual( lines[ lines.length - 1 ], 'Play at https://w3pie.test/index.php/w3pie-call-sign-wordle/' );
+	assert.ok( ! copied.includes( game.answer ), 'no answer in the copied text' );
+} );
+
 test( 'a page kept by a cache from an earlier day loads today\'s member', async () => {
 	let asked = '';
 	const { game, el } = page( {
