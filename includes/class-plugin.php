@@ -65,6 +65,7 @@ final class Plugin {
 		$this->crossword->hooks();
 		$this->callsign->hooks();
 		( new Updater( W3PIE_GAMES_FILE, W3PIE_GAMES_VERSION ) )->hooks();
+		( new Share_Image() )->hooks();
 	}
 
 	/** @return Question_Bank */

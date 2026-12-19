@@ -25,6 +25,7 @@ require_once W3PIE_GAMES_DIR . 'includes/class-question-bank.php';
 require_once W3PIE_GAMES_DIR . 'includes/class-settings.php';
 require_once W3PIE_GAMES_DIR . 'includes/class-plugin.php';
 require_once W3PIE_GAMES_DIR . 'includes/class-updater.php';
+require_once W3PIE_GAMES_DIR . 'includes/class-share-image.php';
 require_once W3PIE_GAMES_DIR . 'includes/crossword/class-random.php';
 require_once W3PIE_GAMES_DIR . 'includes/crossword/class-generator.php';
 require_once W3PIE_GAMES_DIR . 'includes/crossword/class-schedule.php';
