@@ -63,6 +63,22 @@
 		return out;
 	}
 
+	/** Put text in an element, with the call sign in it (if any) in its own bold span. */
+	function setText( el, text, call ) {
+		el.textContent = '';
+		var at = call ? text.indexOf( call ) : -1;
+		if ( at === -1 ) {
+			el.textContent = text;
+			return;
+		}
+		var strong = document.createElement( 'strong' );
+		strong.className = 'w3pie-callsign__call';
+		strong.textContent = call;
+		el.appendChild( document.createTextNode( text.slice( 0, at ) ) );
+		el.appendChild( strong );
+		el.appendChild( document.createTextNode( text.slice( at + call.length ) ) );
+	}
+
 	function pad( n ) {
 		return ( n < 10 ? '0' : '' ) + n;
 	}
@@ -479,9 +495,13 @@
 		}
 		this.root.classList.toggle( 'is-won', this.won );
 		this.root.classList.toggle( 'is-lost', ! this.won );
-		this.resultEl.querySelector( '.w3pie-callsign__answer' ).textContent =
-			( this.won ? 'You got it! ' : 'Out of tries. ' ) + this.data.name + ' is ' + this.answer + '.';
-		this.status( this.won ? 'Solved in ' + this.guesses.length + ( this.guesses.length === 1 ? ' try.' : ' tries.' ) : 'The call sign was ' + this.answer + '.' );
+		setText(
+			this.resultEl.querySelector( '.w3pie-callsign__answer' ),
+			( this.won ? 'You got it! ' : 'Out of tries. ' ) + this.data.name + ' is ' + this.answer + '.',
+			this.answer
+		);
+		// The answer line above says it all when the day is lost.
+		this.status( this.won ? 'Solved in ' + this.guesses.length + ( this.guesses.length === 1 ? ' try.' : ' tries.' ) : '' );
 		var played = stats.played || 0;
 		this.resultEl.querySelector( '.w3pie-callsign__stats' ).textContent = played
 			? 'Played ' + played + ', won ' + Math.round( ( 100 * ( stats.won || 0 ) ) / played ) + '%, streak ' + currentStreak( stats, this.data.date ) + ', best streak ' + ( stats.best || 0 ) + '.'
@@ -689,9 +709,10 @@
 			return;
 		}
 		var said = 'Skipped: ' + this.data.name + ' is ' + this.answer + '.';
+		var skippedCall = this.answer;
 		this.tally.skipped++;
 		this.nextPractice();
-		this.status( said );
+		this.status( said, skippedCall );
 	};
 
 	Game.prototype.finishPractice = function () {
@@ -702,7 +723,7 @@
 		}
 		this.root.classList.toggle( 'is-won', this.won );
 		this.root.classList.toggle( 'is-lost', ! this.won );
-		this.status( ( this.won ? 'You got it! ' : 'Out of tries. ' ) + this.data.name + ' is ' + this.answer + '.' );
+		this.status( ( this.won ? 'You got it! ' : 'Out of tries. ' ) + this.data.name + ' is ' + this.answer + '.', this.answer );
 		this.practiceEl.querySelector( '[data-action="skip"]' ).hidden = true;
 		this.practiceEl.querySelector( '[data-action="next"]' ).hidden = false;
 		this.showTally();
@@ -745,9 +766,14 @@
 		}
 	};
 
-	Game.prototype.status = function ( text ) {
+	/**
+	 * Status line. With a call sign, the line is a result ("... is N3XYZ.")
+	 * and shows large, with the call sign picked out.
+	 */
+	Game.prototype.status = function ( text, call ) {
 		if ( this.statusEl ) {
-			this.statusEl.textContent = text;
+			setText( this.statusEl, text, call );
+			this.statusEl.classList.toggle( 'is-result', !! call );
 		}
 	};
 
