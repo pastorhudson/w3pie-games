@@ -228,10 +228,22 @@ and digits), so a 4-character call like N3QQ gets 4 boxes and a 6-character
 call like KA3XYZ gets 6. That gives away the length, which is fair since call
 signs vary. A try must fill every box and have a letter and a digit. Players
 get 6 tries (4 to 8 in the settings). After the game they see the answer, their
-played/won/streak numbers and a **Copy my result** button with a grid of
-coloured squares, no answer, and a last line with the game page's address
-("Play at https://...") so friends can play too. Tries and stats are saved in the player's own
-browser, like the crossword.
+played/won/streak numbers and a **Copy my result** button. It copies the day
+in the club's format, with no call sign in it:
+
+```
+W3PIE Call Sign Wordle 12.19.26
+Pat Lee 3/6
+⬜🟨⬜⬜⬜
+🟩🟩⬜🟩⬜
+🟩🟩🟩🟩🟩
+https://w3pie.org/index.php/w3pie-call-sign-wordle/
+```
+
+A lost day shows X/6. The link is the address of the page the game is on.
+Practice results aren't copied.
+
+Tries and stats are saved in the player's own browser, like the crossword.
 
 ### Fits the screen
 

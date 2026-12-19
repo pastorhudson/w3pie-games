@@ -204,7 +204,12 @@
 		marks[ RIGHT ] = '\uD83D\uDFE9';
 		marks[ PLACE ] = '\uD83D\uDFE8';
 		marks[ NONE ] = '\u2B1C';
-		var lines = [ 'W3PIE Call Sign ' + data.date + ' ' + ( won ? guesses.length : 'X' ) + '/' + data.guesses ];
+		// "12.19.26" from "2026-12-19".
+		var d = String( data.date ).split( '-' );
+		var lines = [
+			'W3PIE Call Sign Wordle ' + d[ 1 ] + '.' + d[ 2 ] + '.' + d[ 0 ].slice( 2 ),
+			data.name + ' ' + ( won ? guesses.length : 'X' ) + '/' + data.guesses,
+		];
 		guesses.forEach( function ( g ) {
 			lines.push(
 				g.result
@@ -215,7 +220,7 @@
 			);
 		} );
 		if ( url ) {
-			lines.push( 'Play at ' + url );
+			lines.push( url );
 		}
 		return lines.join( '\n' );
 	}
