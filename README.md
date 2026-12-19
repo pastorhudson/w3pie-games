@@ -314,6 +314,25 @@ The day's call sign is in the page in a lightly scrambled form so it doesn't
 show in a quick look at the page source. It isn't a secret: call signs are
 public, and anyone who reads the code can find it.
 
+## Share pictures
+
+When someone posts a link to a crossword or the call sign game on Facebook,
+Discord, Slack, X or in a text message, the link shows a 1200x630 picture made
+from the W3PIE Games art, with the game's name:
+
+- `assets/share/crossword.png` on crossword puzzles, the crossword archive,
+  and any page with the crossword or archive block or shortcode;
+- `assets/share/callsign.png` on any page with the call sign game.
+
+The plugin adds the Open Graph and Twitter card tags to those pages only. If
+Yoast SEO, Rank Math, All in One SEO or Jetpack writes these tags, the plugin
+gives them the picture through their own filters instead, so the page doesn't
+get two sets. With SEOPress or The SEO Framework it adds nothing. Another
+picture can be used with the `w3pie_games_share_image` filter. To change the
+pictures, edit `tools/build-share-images.py` and run it (it needs cairosvg).
+Facebook keeps a page's picture for a while; its Sharing Debugger's **Scrape
+Again** button fetches it fresh.
+
 ## Later additions
 
 Planned and left room for:

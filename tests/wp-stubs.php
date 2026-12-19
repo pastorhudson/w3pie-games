@@ -178,3 +178,11 @@ class W3PIE_Test_DB {
 	public function prepare( $sql, $args ) { $this->queries[] = array( $sql, $args ); return $sql; }
 	public function get_results( $sql, $output ) { return $this->rows; }
 }
+function apply_filters( $hook, $value ) { return isset( $GLOBALS['w3pie_test']['filters'][ $hook ] ) ? call_user_func_array( $GLOBALS['w3pie_test']['filters'][ $hook ], array_slice( func_get_args(), 1 ) ) : $value; }
+function is_post_type_archive( $t = '' ) { return ! empty( $GLOBALS['w3pie_test']['archive'] ); }
+function is_singular() { return ! empty( $GLOBALS['w3pie_test']['queried'] ); }
+function get_queried_object() { return isset( $GLOBALS['w3pie_test']['queried'] ) ? $GLOBALS['w3pie_test']['queried'] : null; }
+function get_queried_object_id() { return isset( $GLOBALS['w3pie_test']['queried'] ) ? $GLOBALS['w3pie_test']['queried']->ID : 0; }
+function wp_get_document_title() { return 'Call Sign "Wordle" &#8211; W3PIE'; }
+function get_bloginfo( $k ) { return 'W3PIE'; }
+function get_post_type_archive_link( $t ) { return 'https://example.test/crosswords/'; }
