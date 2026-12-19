@@ -62,7 +62,8 @@ final class Roster {
 	 * Read members from text: one member per line, the name and the call sign
 	 * separated by a comma or a tab, in either order. A CSV export with more
 	 * columns also works: the first column that is a call sign is the call
-	 * sign, and the first other column with text in it is the name. A header
+	 * sign, and the first other column with text in it is the name (a column
+	 * holding only a number, such as a row number, is passed over). A header
 	 * row, blank lines and lines starting with # are skipped.
 	 *
 	 * @param string $text Pasted text or file contents.
@@ -89,7 +90,7 @@ final class Roster {
 				$maybe = '' === $call ? self::clean_call( $field ) : '';
 				if ( '' !== $maybe ) {
 					$call = $maybe;
-				} elseif ( '' === $name && '' !== self::clean_name( $field ) ) {
+				} elseif ( '' === $name && '' !== self::clean_name( $field ) && ! preg_match( '/^\s*#?\d+\.?\s*$/', $field ) ) {
 					$name = self::clean_name( $field );
 				}
 			}
@@ -115,10 +116,10 @@ final class Roster {
 	 * Read members from the tables on a page, such as a block-editor Table
 	 * block on the membership roster page.
 	 *
-	 * When a table's first row has a column whose heading has "call" in it
-	 * and one or more columns whose heading has "name" in it, those columns
-	 * are used: "First name" and "Last name" columns are joined, first name
-	 * first. Other columns (license class, year, email) are ignored. A table
+	 * When a table's first row has a "Call" or "Call sign" column and a
+	 * "Name" column, or "First" and "Last" (or "First name" and "Last name")
+	 * columns, those are used, first name first. Other columns (a row
+	 * number, GMRS, license class, dates) are ignored. A table
 	 * without such headings is read row by row the same way as pasted lines.
 	 *
 	 * @param string $html Page content.
@@ -203,17 +204,16 @@ final class Roster {
 		$first = null;
 		$last  = null;
 		foreach ( $head as $i => $text ) {
-			$t = strtolower( $text );
-			if ( null === $call && preg_match( '/call/', $t ) ) {
+			// "First Name", "first_name", "Last:" all read as words.
+			$t = trim( preg_replace( '/[^a-z0-9]+/', ' ', strtolower( $text ) ) );
+			if ( null === $call && preg_match( '/\bcall\b|callsign|call sign/', $t ) ) {
 				$call = $i;
-			} elseif ( preg_match( '/name/', $t ) ) {
-				if ( preg_match( '/first|given/', $t ) ) {
-					$first = $i;
-				} elseif ( preg_match( '/last|sur|family/', $t ) ) {
-					$last = $i;
-				} else {
-					$names[] = $i;
-				}
+			} elseif ( null === $first && preg_match( '/^(first|given|fname)\b|\bfirst name\b/', $t ) ) {
+				$first = $i;
+			} elseif ( null === $last && preg_match( '/^(last|surname|family name|lname)\b|\blast name\b/', $t ) ) {
+				$last = $i;
+			} elseif ( preg_match( '/\bname\b/', $t ) ) {
+				$names[] = $i;
 			}
 		}
 		if ( null !== $first ) {

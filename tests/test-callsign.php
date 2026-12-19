@@ -229,6 +229,47 @@ return array(
 		T::same( array(), Roster::parse_tables( '<p><img src="roster.jpg"></p>' )['members'], 'a picture has nothing to read' );
 	},
 
+	'a roster table headed #, Last, First, Call, GMRS gives first name, last name and the Call column' => function () {
+		// Made-up members, in the layout of the club's roster table: the
+		// heading row is in td cells, "#" is a row number and GMRS holds
+		// call-sign-like licence numbers.
+		$html = '<figure class="wp-block-table"><table><tbody>'
+			. '<tr><td><em>#</em></td><td>Last</td><td>First</td><td>Call</td><td>GMRS</td><td>Category</td><td>Anniversary</td></tr>'
+			. '<tr><td>1</td><td>Doe</td><td>Jane</td><td>KA3XYZ</td><td></td><td>General</td><td></td></tr>'
+			. '<tr><td>2</td><td>Roe</td><td>Sam</td><td>KB3RRR</td><td>WRAB123</td><td>Extra</td><td>2/4/2026</td></tr>'
+			. '<tr><td>3</td><td>Poe</td><td>Lee</td><td></td><td></td><td>Family member</td><td></td></tr>'
+			. '<tr><td>4</td><td>Moe</td><td>&#8220;Tiny&#8221;</td><td>N3TNY</td><td>WRCD456</td><td>Technician</td><td></td></tr>'
+			. '</tbody></table></figure>';
+		$r = Roster::parse_tables( $html );
+		T::same(
+			array(
+				array( 'name' => 'Jane Doe', 'call' => 'KA3XYZ' ),
+				array( 'name' => 'Sam Roe', 'call' => 'KB3RRR' ),
+				array( 'name' => "\u{201C}Tiny\u{201D} Moe", 'call' => 'N3TNY' ),
+			),
+			$r['members']
+		);
+		T::same( 1, count( $r['skipped'] ), 'a member with no call sign is left out' );
+	},
+
+	'other heading spellings for first and last name' => function () {
+		foreach ( array( array( 'First Name', 'Last Name' ), array( 'first_name', 'last_name' ), array( 'Given name', 'Surname' ), array( 'First:', 'Last:' ) ) as $h ) {
+			$r = Roster::parse_tables( '<table><tr><th>' . $h[1] . '</th><th>' . $h[0] . '</th><th>Call Sign</th></tr><tr><td>Doe</td><td>Jane</td><td>KA3XYZ</td></tr></table>' );
+			T::same( array( array( 'name' => 'Jane Doe', 'call' => 'KA3XYZ' ) ), $r['members'], implode( ' / ', $h ) );
+		}
+	},
+
+	'a pasted row number is not taken for the name' => function () {
+		$r = Roster::parse( "4\tJane Doe\tKA3XYZ\n5, Sam Roe, KB3RRR" );
+		T::same(
+			array(
+				array( 'name' => 'Jane Doe', 'call' => 'KA3XYZ' ),
+				array( 'name' => 'Sam Roe', 'call' => 'KB3RRR' ),
+			),
+			$r['members']
+		);
+	},
+
 	'the roster page replaces the list, and never empties it' => function () {
 		$GLOBALS['w3pie_test']['posts'][ 50 ] = array(
 			'post_type'    => 'page',

@@ -332,10 +332,12 @@ The table on the roster page needs a heading row (a Table block with
 |------------|-----------|-----------|---------|
 | Jane       | Doe       | KA3XYZ    | General |
 
-The column with "Call" in its heading is the call sign. A column with "Name"
-in its heading is the name; "First Name" and "Last Name" columns are joined.
-Other columns are ignored, and so are rows without a valid call sign (for
-example "pending"). A table without such headings is read row by row, finding
+The "Call" or "Call Sign" column is the call sign. A "Name" column is the
+name, or "First" and "Last" columns (also "First Name" and "Last Name") are
+joined, first name first. Other columns, such as a "#" row number, GMRS,
+category or dates, are ignored, and so are rows without a valid call sign
+(for example a family member without a licence, or "pending"). When two rows
+have the same call sign, only the first is used. A table without such headings is read row by row, finding
 the call sign in each row.
 
 ### The daily member
