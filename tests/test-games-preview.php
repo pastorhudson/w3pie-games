@@ -45,6 +45,9 @@ return array(
 		T::same( 'crossword:7:' . $puzzle['key'], $d['crossword']['storageKey'], 'same key the crossword saves under' );
 		T::same( 20, $d['crossword']['clues'] );
 		T::same( Games_Preview::letter_cells( $puzzle ), $d['crossword']['cells'] );
+		T::same( $puzzle['rows'] * $puzzle['cols'], strlen( $d['crossword']['shape'] ), 'a shape for every grid position' );
+		T::same( $d['crossword']['cells'], substr_count( $d['crossword']['shape'], '1' ) );
+		T::ok( 1 === preg_match( '/^[01]+$/', $d['crossword']['shape'] ), 'shape holds no letters' );
 		$html = $preview->render( 'Play our games', $now );
 		T::ok( false !== strpos( $html, 'Play our games' ), 'heading' );
 		T::ok( false !== strpos( $html, 'href="https://example.test/?p=40"' ) && false !== strpos( $html, 'href="https://example.test/?p=7"' ), 'both cards link' );
@@ -55,6 +58,8 @@ return array(
 			}
 		}
 		T::ok( false !== strpos( $html, '6 tries to name' ), 'tries come from the setting' );
+		T::same( $d['crossword']['rows'] * $d['crossword']['cols'], substr_count( $html, 'class="w3pie-preview__sq' ), 'grid drawn' );
+		T::same( $d['crossword']['cells'], substr_count( $html, 'w3pie-preview__sq" data-i=' ), 'letter squares drawn' );
 		T::ok( in_array( 'w3pie-games-preview', $GLOBALS['w3pie_test']['enqueued'], true ) );
 	},
 

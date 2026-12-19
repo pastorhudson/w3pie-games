@@ -363,11 +363,13 @@ that link to the games. Visitors play on the game pages, not in the preview.
 
 Each card shows the visitor's own saved progress from this browser:
 
-- **Call sign card:** today's member name, the coloured squares from their
-  tries so far (no letters, so nothing gives the answer away), solved, out of
-  tries, or not started, and their streak.
-- **Crossword card:** the exam level, the week, how much of the grid they've
-  filled in, or that they solved it.
+- **Call sign card:** today's member name and the whole board: the coloured
+  squares from their tries so far (no letters, so nothing gives the answer
+  away) and the tries left as outlines. It also says solved, out of tries, or
+  not started, and shows their streak.
+- **Crossword card:** the exam level, the week, and a small copy of this
+  week's grid with the letters they've typed so far (never the answers), plus
+  how much they've filled in, or that they solved it.
 
 The cards sit side by side when there's room and stack in a narrow sidebar.
 A card is left out when its game isn't set up (no members, no game page, or

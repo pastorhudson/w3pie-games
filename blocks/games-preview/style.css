@@ -79,7 +79,7 @@
 	line-height: 1.25 !important;
 }
 
-.w3pie-game.w3pie-preview .w3pie-preview__name {
+.w3pie-game.w3pie-preview .w3pie-preview__who {
 	display: block;
 	color: #ffffff !important;
 	font-size: 24px !important;
@@ -99,14 +99,21 @@
 	margin: 2px 0;
 }
 
+/* Call sign: the whole board, sized to the card. */
+.w3pie-preview__card--callsign .w3pie-preview__art {
+	container-type: inline-size;
+	--w3pie-pv-tile: clamp(22px, 13cqi, 44px);
+	gap: 5px;
+}
+
 .w3pie-preview__row {
 	display: flex;
-	gap: 4px;
+	gap: 5px;
 }
 
 .w3pie-preview__tile {
-	width: 22px;
-	height: 22px;
+	width: var(--w3pie-pv-tile, 22px);
+	height: var(--w3pie-pv-tile, 22px);
 	box-sizing: border-box;
 	border: 2px solid rgba(246, 240, 225, 0.55);
 	border-radius: 3px;
@@ -116,6 +123,43 @@
 .w3pie-preview__tile[data-state="right"] { background: var(--w3pie-cs-right); }
 .w3pie-preview__tile[data-state="place"] { background: var(--w3pie-cs-place); }
 .w3pie-preview__tile[data-state="none"] { background: var(--w3pie-cs-none); }
+
+/* Crossword: the puzzle's shape, with the visitor's own letters. */
+.w3pie-preview__art--grid {
+	container-type: inline-size;
+	gap: 10px;
+}
+
+.w3pie-preview__grid {
+	--w3pie-pv-sq: min(18px, calc((100cqi - (var(--w3pie-pv-cols) - 1) * 1px) / var(--w3pie-pv-cols)));
+	display: grid;
+	grid-template-columns: repeat(var(--w3pie-pv-cols), var(--w3pie-pv-sq));
+	grid-auto-rows: var(--w3pie-pv-sq);
+	gap: 1px;
+	justify-content: center;
+}
+
+.w3pie-game.w3pie-preview .w3pie-preview__sq {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	box-sizing: border-box;
+	border-radius: 2px;
+	background: #f6f0e1;
+	color: var(--w3pie-navy) !important;
+	font-size: calc(var(--w3pie-pv-sq) * 0.62) !important;
+	font-weight: 700 !important;
+	line-height: 1 !important;
+	text-transform: uppercase;
+}
+
+.w3pie-game.w3pie-preview .w3pie-preview__sq--empty {
+	background: transparent;
+}
+
+.w3pie-preview__card.is-won .w3pie-preview__sq:not(.w3pie-preview__sq--empty) {
+	background: #d7efd8;
+}
 
 .w3pie-preview__bar {
 	display: block;

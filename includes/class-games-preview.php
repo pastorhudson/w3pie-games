@@ -122,6 +122,9 @@ class Games_Preview {
 				'weekStart'  => (string) $puzzle['weekStart'],
 				'clues'      => count( $puzzle['entries'] ),
 				'cells'      => self::letter_cells( $puzzle ),
+				'rows'       => (int) $puzzle['rows'],
+				'cols'       => (int) $puzzle['cols'],
+				'shape'      => self::shape( $puzzle ),
 				'storageKey' => 'crossword:' . (int) $id . ':' . $puzzle['key'],
 			);
 		}
@@ -144,6 +147,29 @@ class Games_Preview {
 			}
 		}
 		return count( $seen );
+	}
+
+	/**
+	 * Where the letter squares are, row by row: "1" for a letter square, "0"
+	 * for an empty one. Only the shape, never the answers.
+	 *
+	 * @param array $puzzle Stored puzzle.
+	 * @return string
+	 */
+	public static function shape( array $puzzle ) {
+		$rows  = (int) $puzzle['rows'];
+		$cols  = (int) $puzzle['cols'];
+		$shape = str_repeat( '0', max( 0, $rows * $cols ) );
+		foreach ( $puzzle['entries'] as $e ) {
+			for ( $i = 0; $i < (int) $e['length']; $i++ ) {
+				$r = (int) $e['row'] + ( 'down' === $e['direction'] ? $i : 0 );
+				$c = (int) $e['col'] + ( 'across' === $e['direction'] ? $i : 0 );
+				if ( $r < $rows && $c < $cols ) {
+					$shape[ $r * $cols + $c ] = '1';
+				}
+			}
+		}
+		return $shape;
 	}
 
 	/**
@@ -174,14 +200,16 @@ class Games_Preview {
 						<span class="w3pie-preview__kicker"><?php esc_html_e( 'Call Sign of the Day', 'w3pie-games' ); ?></span>
 						<span class="w3pie-preview__title">
 							<?php esc_html_e( 'Do you know the call sign of', 'w3pie-games' ); ?>
-							<strong class="w3pie-preview__name"><?php echo esc_html( $d['name'] ); ?></strong>?
+							<strong class="w3pie-preview__who"><span class="w3pie-preview__name"><?php echo esc_html( $d['name'] ); ?></span>?</strong>
 						</span>
 						<span class="w3pie-preview__art" aria-hidden="true">
-							<span class="w3pie-preview__row">
-								<?php for ( $i = 0; $i < (int) $d['length']; $i++ ) : ?>
-									<span class="w3pie-preview__tile"></span>
-								<?php endfor; ?>
-							</span>
+							<?php for ( $r = 0; $r < (int) $d['guesses']; $r++ ) : ?>
+								<span class="w3pie-preview__row">
+									<?php for ( $i = 0; $i < (int) $d['length']; $i++ ) : ?>
+										<span class="w3pie-preview__tile"></span>
+									<?php endfor; ?>
+								</span>
+							<?php endfor; ?>
 						</span>
 						<span class="w3pie-preview__status">
 							<?php
@@ -202,7 +230,17 @@ class Games_Preview {
 							echo esc_html( sprintf( __( 'Week of %s', 'w3pie-games' ), wp_date( $format, strtotime( $d['weekStart'] . ' 12:00:00' ) ) ) );
 							?>
 						</span>
-						<span class="w3pie-preview__art" aria-hidden="true">
+						<span class="w3pie-preview__art w3pie-preview__art--grid" aria-hidden="true">
+							<span class="w3pie-preview__grid" style="--w3pie-pv-cols:<?php echo (int) $d['cols']; ?>;--w3pie-pv-rows:<?php echo (int) $d['rows']; ?>">
+								<?php
+								$len = strlen( $d['shape'] );
+								for ( $i = 0; $i < $len; $i++ ) {
+									echo '1' === $d['shape'][ $i ]
+										? '<span class="w3pie-preview__sq" data-i="' . (int) $i . '"></span>'
+										: '<span class="w3pie-preview__sq w3pie-preview__sq--empty"></span>';
+								}
+								?>
+							</span>
 							<span class="w3pie-preview__bar"><span class="w3pie-preview__fill"></span></span>
 						</span>
 						<span class="w3pie-preview__status">
