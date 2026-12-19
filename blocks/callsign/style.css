@@ -231,3 +231,54 @@
 @media (prefers-reduced-motion: reduce) {
 	.w3pie-callsign__row.is-shaking { animation: none; }
 }
+
+/* Result and practice buttons. Theme button styles can't change them. */
+.w3pie-callsign__buttons {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: center;
+	gap: 8px;
+	margin: 8px 0;
+}
+
+.w3pie-game.w3pie-callsign .w3pie-button {
+	margin: 0 !important;
+	padding: 10px 18px !important;
+	min-height: 44px !important;
+	border: 1px solid var(--w3pie-line) !important;
+	border-radius: 4px !important;
+	box-shadow: none !important;
+	background: var(--w3pie-paper) !important;
+	color: var(--w3pie-line) !important;
+	font-size: 16px !important;
+	font-weight: 600 !important;
+	line-height: 1.2 !important;
+	text-transform: none !important;
+	letter-spacing: 0 !important;
+}
+
+.w3pie-game.w3pie-callsign .w3pie-button--primary {
+	border-color: var(--w3pie-accent) !important;
+	background: var(--w3pie-accent) !important;
+	color: #fff !important;
+}
+
+.w3pie-game.w3pie-callsign .w3pie-button--quiet {
+	border-color: transparent !important;
+	background: transparent !important;
+	text-decoration: underline;
+}
+
+.w3pie-game.w3pie-callsign .w3pie-button[hidden] {
+	display: none !important;
+}
+
+.w3pie-callsign__practice {
+	margin: 0 0 12px;
+}
+
+.w3pie-callsign__tally {
+	margin: 0 !important;
+	font-size: 14px;
+	opacity: 0.8;
+}

@@ -24,6 +24,7 @@ function php( ...args ) {
 const FUTURE = '2099-06-15';
 const pages = { future: php( FUTURE ), old: php( '2018-01-01' ) };
 const futureData = JSON.parse( php( FUTURE, 'json' ) );
+const practiceData = JSON.parse( php( FUTURE, 'practice' ) );
 const storeJs = fs.readFileSync( path.join( root, 'assets/js/w3pie-games-store.js' ), 'utf8' );
 const viewJs = fs.readFileSync( path.join( root, 'blocks/callsign/view.js' ), 'utf8' );
 const css = fs.readFileSync( path.join( root, 'blocks/callsign/style.css' ), 'utf8' );
@@ -267,4 +268,84 @@ test( 'the question stands out: the name gets its own large line', () => {
 	assert.ok( parseFloat( style( '.w3pie-callsign__name' ).fontSize ) >= 30, 'name at least 30px, not the theme\'s 14px' );
 	assert.ok( parseFloat( style( '.w3pie-callsign__prompt' ).fontSize ) >= 18, 'question line at least 18px' );
 	assert.strictEqual( style( '.w3pie-callsign__name' ).fontWeight, '800' );
+} );
+
+function practicePage() {
+	const asked = [];
+	const p = page( {
+		fetch: ( url ) => {
+			asked.push( url );
+			return Promise.resolve( { ok: true, json: () => Promise.resolve( practiceData ) } );
+		},
+	} );
+	return Object.assign( p, { asked } );
+}
+
+const tick = () => new Promise( ( r ) => setTimeout( r, 20 ) );
+
+test( 'after today\'s game, Practice plays the other members without touching the day', async () => {
+	const { w, el, game, asked } = practicePage();
+	assert.strictEqual( practiceData.members.length, 2, 'fixture: three members, today\'s left out' );
+	type( w, game.answer );
+	game.press( 'Enter' );
+	const dayKey = 'w3pie-games:callsign:' + FUTURE;
+	const daySaved = w.localStorage.getItem( dayKey );
+	const statsSaved = w.localStorage.getItem( 'w3pie-games:callsign:stats' );
+	const practice = el.querySelector( '[data-action="practice"]' );
+	assert.ok( practice && ! el.querySelector( '.w3pie-callsign__result' ).hidden, 'Practice button shows after the game' );
+	practice.click();
+	await tick();
+	assert.match( asked[ 0 ], /\/wp-json\/w3pie-games\/v1\/callsign\/practice\?date=2099-06-15$/ );
+	assert.strictEqual( game.mode, 'practice' );
+	assert.strictEqual( el.querySelector( '.w3pie-callsign__badge' ).textContent, 'Practice' );
+	assert.strictEqual( el.querySelector( '.w3pie-callsign__practice' ).hidden, false );
+	assert.strictEqual( el.querySelector( '.w3pie-callsign__result' ).hidden, true );
+	const names = practiceData.members.map( ( m ) => m.name );
+	assert.ok( names.includes( game.data.name ), 'a practice member' );
+	assert.notStrictEqual( game.data.name, futureData.name, 'not today\'s member' );
+
+	// Win one, then Enter goes to the next member.
+	type( w, game.answer );
+	game.press( 'Enter' );
+	assert.match( el.querySelector( '.w3pie-callsign__tally' ).textContent, /1 solved, 0 missed, 0 skipped/ );
+	assert.strictEqual( el.querySelector( '[data-action="next"]' ).hidden, false );
+	const first = game.data.name;
+	game.press( 'Enter' );
+	assert.strictEqual( game.done, false, 'next member ready' );
+	assert.notStrictEqual( game.data.name, first, 'a different member next' );
+
+	// Skip shows who it was and moves on.
+	const skipped = game.data.name;
+	const skippedCall = game.answer;
+	el.querySelector( '[data-action="skip"]' ).click();
+	assert.match( el.querySelector( '.w3pie-callsign__status' ).textContent, new RegExp( 'Skipped: ' + skipped + ' is ' + skippedCall ) );
+	assert.match( el.querySelector( '.w3pie-callsign__tally' ).textContent, /1 skipped/ );
+
+	assert.strictEqual( w.localStorage.getItem( dayKey ), daySaved, 'day\'s tries untouched' );
+	assert.strictEqual( w.localStorage.getItem( 'w3pie-games:callsign:stats' ), statsSaved, 'daily stats untouched' );
+
+	// Back to today's game shows the finished day again.
+	el.querySelector( '[data-action="back"]' ).click();
+	assert.strictEqual( game.mode, 'daily' );
+	assert.strictEqual( game.data.name, futureData.name );
+	assert.strictEqual( game.won, true );
+	assert.strictEqual( el.querySelector( '.w3pie-callsign__result' ).hidden, false );
+	assert.strictEqual( el.querySelector( '.w3pie-callsign__badge' ).textContent, 'Call sign of the day' );
+	assert.strictEqual( el.querySelector( '.w3pie-callsign__practice' ).hidden, true );
+} );
+
+test( 'practice keeps going after everyone has had a turn', async () => {
+	const { w, el, game } = practicePage();
+	type( w, wrongGuess( game.answer ) );
+	for ( let i = 0; i < 6; i++ ) {
+		type( w, wrongGuess( game.answer ) );
+		game.press( 'Enter' );
+	}
+	el.querySelector( '[data-action="practice"]' ).click();
+	await tick();
+	for ( let i = 0; i < 7; i++ ) {
+		el.querySelector( '[data-action="skip"]' ).click();
+	}
+	assert.match( el.querySelector( '.w3pie-callsign__tally' ).textContent, /7 skipped/ );
+	assert.ok( practiceData.members.map( ( m ) => m.name ).includes( game.data.name ) );
 } );

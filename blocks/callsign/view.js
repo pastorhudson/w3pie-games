@@ -217,11 +217,23 @@
 		this.nameEl = root.querySelector( '.w3pie-callsign__name' );
 		this.dateEl = root.querySelector( '.w3pie-callsign__date' );
 		this.hintEl = root.querySelector( '.w3pie-callsign__hint' );
+		this.badgeEl = root.querySelector( '.w3pie-callsign__badge' );
+		this.practiceEl = root.querySelector( '.w3pie-callsign__practice' );
+		this.tallyEl = root.querySelector( '.w3pie-callsign__tally' );
 		this.timer = null;
+		this.mode = 'daily';
+		this.practiceList = null;
+		this.queue = [];
+		this.tally = { solved: 0, missed: 0, skipped: 0 };
+		this.labels = {
+			badge: this.badgeEl ? this.badgeEl.textContent : '',
+			hint: this.hintEl ? this.hintEl.textContent : '',
+		};
 
 		this.buildKeyboard();
 		this.bindKeys();
-		this.load( JSON.parse( root.getAttribute( 'data-w3pie-callsign' ) ) );
+		this.daily = JSON.parse( root.getAttribute( 'data-w3pie-callsign' ) );
+		this.load( this.daily );
 		this.checkDay();
 	}
 
@@ -328,9 +340,21 @@
 			}
 		} );
 		this.root.addEventListener( 'click', function ( e ) {
-			var b = e.target.closest ? e.target.closest( '[data-action="share"]' ) : null;
-			if ( b ) {
+			var b = e.target.closest ? e.target.closest( '[data-action]' ) : null;
+			var action = b ? b.getAttribute( 'data-action' ) : '';
+			if ( action === 'share' ) {
 				self.share();
+			} else if ( action === 'practice' ) {
+				self.startPractice();
+			} else if ( action === 'skip' ) {
+				self.skip();
+			} else if ( action === 'next' ) {
+				self.nextPractice();
+			} else if ( action === 'back' ) {
+				self.backToDaily();
+			}
+			if ( b && action ) {
+				b.blur();
 			}
 		} );
 		document.addEventListener( 'visibilitychange', function () {
@@ -343,6 +367,10 @@
 	/** Handle one key. Returns true when the game used it. */
 	Game.prototype.press = function ( key ) {
 		if ( this.done ) {
+			if ( this.mode === 'practice' && key === 'Enter' ) {
+				this.nextPractice();
+				return true;
+			}
 			return false;
 		}
 		if ( key === 'Enter' ) {
@@ -439,6 +467,10 @@
 	};
 
 	Game.prototype.finish = function ( fresh ) {
+		if ( this.mode === 'practice' ) {
+			this.finishPractice();
+			return;
+		}
 		var s = store();
 		var stats = s ? s.get( STATS_KEY, {} ) : {};
 		if ( fresh && s ) {
@@ -479,7 +511,7 @@
 
 	Game.prototype.save = function () {
 		var s = store();
-		if ( s ) {
+		if ( s && this.mode === 'daily' ) {
 			s.set( this.data.storageKey, {
 				v: 1,
 				length: this.data.length,
@@ -492,7 +524,7 @@
 
 	Game.prototype.restore = function () {
 		var s = store();
-		var state = s ? s.get( this.data.storageKey ) : null;
+		var state = s && this.mode === 'daily' ? s.get( this.data.storageKey ) : null;
 		var self = this;
 		if ( ! state || ! state.guesses || state.length !== this.data.length ) {
 			return; // Nothing saved, or the day's member changed.
@@ -519,6 +551,9 @@
 	 */
 	Game.prototype.checkDay = function () {
 		var self = this;
+		if ( this.mode !== 'daily' ) {
+			return; // Checked again when the player goes back to the day's game.
+		}
 		var today = siteToday( this.data.timezone, this.data.offset ).date;
 		if ( today <= this.data.date || this.loading || ! this.data.rest || ! window.fetch ) {
 			return;
@@ -532,8 +567,10 @@
 			} )
 			.then( function ( data ) {
 				self.loading = false;
-				if ( data && data.code && data.date > self.data.date ) {
+				if ( data && data.code && data.date > self.data.date && self.mode === 'daily' ) {
 					window.clearTimeout( self.timer );
+					self.daily = data;
+					self.practiceList = null;
 					self.root.classList.remove( 'is-won', 'is-lost' );
 					self.load( data );
 					if ( self.dateEl ) {
@@ -544,14 +581,153 @@
 							timeZone: 'UTC',
 						} );
 					}
+					self.labels.hint = data.length + ' letters and digits. You have ' + data.guesses + ' tries.';
 					if ( self.hintEl ) {
-						self.hintEl.textContent = data.length + ' letters and digits. You have ' + data.guesses + ' tries.';
+						self.hintEl.textContent = self.labels.hint;
 					}
 				}
 			} )
 			.catch( function () {
 				self.loading = false;
 			} );
+	};
+
+	/* ------------------------------------------------------------------ */
+	/* Practice: every other member, in random order, after the day's game */
+	/* ------------------------------------------------------------------ */
+
+	Game.prototype.startPractice = function () {
+		var self = this;
+		if ( this.practiceList ) {
+			this.enterPractice();
+			return;
+		}
+		if ( ! this.data.rest || ! window.fetch ) {
+			this.status( 'Practice isn\'t available right now.' );
+			return;
+		}
+		this.status( 'Loading practice\u2026' );
+		window
+			.fetch( this.data.rest + '/practice' + ( this.data.rest.indexOf( '?' ) === -1 ? '?' : '&' ) + 'date=' + this.daily.date, { credentials: 'same-origin' } )
+			.then( function ( r ) {
+				return r.ok ? r.json() : null;
+			} )
+			.then( function ( list ) {
+				if ( ! list || ! list.members || ! list.members.length ) {
+					self.status( 'Practice isn\'t available right now.' );
+					return;
+				}
+				self.practiceList = list;
+				self.enterPractice();
+			} )
+			.catch( function () {
+				self.status( 'Practice isn\'t available right now.' );
+			} );
+	};
+
+	Game.prototype.enterPractice = function () {
+		window.clearTimeout( this.timer );
+		this.mode = 'practice';
+		this.root.classList.add( 'is-practice' );
+		this.queue = [];
+		this.tally = { solved: 0, missed: 0, skipped: 0 };
+		if ( this.badgeEl ) {
+			this.badgeEl.textContent = 'Practice';
+		}
+		if ( this.dateEl ) {
+			this.dateEl.hidden = true;
+		}
+		this.practiceEl.hidden = false;
+		this.nextPractice();
+	};
+
+	/** Shuffled copy of the practice list (a fresh round each time it runs out). */
+	function shuffled( items ) {
+		var out = items.slice();
+		for ( var i = out.length - 1; i > 0; i-- ) {
+			var j = Math.floor( Math.random() * ( i + 1 ) );
+			var t = out[ i ];
+			out[ i ] = out[ j ];
+			out[ j ] = t;
+		}
+		return out;
+	}
+
+	Game.prototype.nextPractice = function () {
+		if ( this.mode !== 'practice' ) {
+			return;
+		}
+		if ( ! this.queue.length ) {
+			var round = shuffled( this.practiceList.members );
+			// Don't start a new round with the member just played.
+			if ( round.length > 1 && this.practiceMember && round[ round.length - 1 ].code === this.practiceMember.code ) {
+				round.unshift( round.pop() );
+			}
+			this.queue = round;
+		}
+		var m = this.queue.pop();
+		this.practiceMember = m;
+		this.root.classList.remove( 'is-won', 'is-lost' );
+		this.load( {
+			date: this.practiceList.date,
+			name: m.name,
+			code: m.code,
+			length: m.length,
+			guesses: this.daily.guesses,
+			practice: true,
+		} );
+		if ( this.hintEl ) {
+			this.hintEl.textContent = m.length + ' letters and digits. You have ' + this.daily.guesses + ' tries.';
+		}
+		this.practiceEl.querySelector( '[data-action="skip"]' ).hidden = false;
+		this.practiceEl.querySelector( '[data-action="next"]' ).hidden = true;
+		this.showTally();
+	};
+
+	Game.prototype.skip = function () {
+		if ( this.mode !== 'practice' || this.done ) {
+			return;
+		}
+		var said = 'Skipped: ' + this.data.name + ' is ' + this.answer + '.';
+		this.tally.skipped++;
+		this.nextPractice();
+		this.status( said );
+	};
+
+	Game.prototype.finishPractice = function () {
+		if ( this.won ) {
+			this.tally.solved++;
+		} else {
+			this.tally.missed++;
+		}
+		this.root.classList.toggle( 'is-won', this.won );
+		this.root.classList.toggle( 'is-lost', ! this.won );
+		this.status( ( this.won ? 'You got it! ' : 'Out of tries. ' ) + this.data.name + ' is ' + this.answer + '.' );
+		this.practiceEl.querySelector( '[data-action="skip"]' ).hidden = true;
+		this.practiceEl.querySelector( '[data-action="next"]' ).hidden = false;
+		this.showTally();
+	};
+
+	Game.prototype.showTally = function () {
+		var t = this.tally;
+		this.tallyEl.textContent = 'Practice: ' + t.solved + ' solved, ' + t.missed + ' missed, ' + t.skipped + ' skipped. It doesn\'t count toward your daily stats.';
+	};
+
+	Game.prototype.backToDaily = function () {
+		this.mode = 'daily';
+		this.root.classList.remove( 'is-practice', 'is-won', 'is-lost' );
+		this.practiceEl.hidden = true;
+		if ( this.badgeEl ) {
+			this.badgeEl.textContent = this.labels.badge;
+		}
+		if ( this.dateEl ) {
+			this.dateEl.hidden = false;
+		}
+		this.load( this.daily );
+		if ( this.hintEl ) {
+			this.hintEl.textContent = this.labels.hint;
+		}
+		this.checkDay();
 	};
 
 	Game.prototype.share = function () {

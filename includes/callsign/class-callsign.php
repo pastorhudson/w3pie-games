@@ -195,6 +195,63 @@ class Callsign {
 				'callback'            => array( $this, 'rest_puzzle' ),
 			)
 		);
+		register_rest_route(
+			self::REST_NAMESPACE,
+			self::REST_ROUTE . '/practice',
+			array(
+				'methods'             => 'GET',
+				'permission_callback' => '__return_true',
+				'args'                => array(
+					'date' => array(
+						'type'     => 'string',
+						'required' => false,
+						'pattern'  => '^\d{4}-\d{2}-\d{2}$',
+					),
+				),
+				'callback'            => array( $this, 'rest_practice' ),
+			)
+		);
+	}
+
+	/**
+	 * Practice REST callback.
+	 *
+	 * @param \WP_REST_Request $request Request.
+	 * @return array
+	 */
+	public function rest_practice( $request ) {
+		$date = $request->get_param( 'date' );
+		return $this->practice_data( is_string( $date ) ? $date : '' );
+	}
+
+	/**
+	 * Every member except the day's, for practice after the day's game.
+	 * The day's member is left out so practice can't give away the day's
+	 * answer. Call signs are scrambled the same light way as the day's.
+	 *
+	 * @param string                  $date Y-m-d, or '' for today.
+	 * @param \DateTimeImmutable|null $now  Current time; tests pass one.
+	 * @return array{date: string, members: array}
+	 */
+	public function practice_data( $date = '', ?\DateTimeImmutable $now = null ) {
+		$date    = $this->puzzle_date( $date, $now );
+		$members = $this->settings->get( 'callsign_members' );
+		$today   = Daily::pick( $members, $date );
+		$out     = array();
+		foreach ( $members as $m ) {
+			if ( $today && $m['call'] === $today['call'] ) {
+				continue;
+			}
+			$out[] = array(
+				'name'   => $m['name'],
+				'code'   => Daily::encode( $m['call'], $date ),
+				'length' => strlen( $m['call'] ),
+			);
+		}
+		return array(
+			'date'    => $date,
+			'members' => $out,
+		);
 	}
 
 	/**
@@ -258,6 +315,7 @@ class Callsign {
 			'timezone'   => wp_timezone_string(),
 			'offset'     => $now->getOffset(),
 			'rest'       => rest_url( self::REST_NAMESPACE . self::REST_ROUTE ),
+			'practice'   => count( $this->settings->get( 'callsign_members' ) ) - 1,
 			'storageKey' => 'callsign:' . $date,
 		);
 	}
@@ -299,7 +357,7 @@ class Callsign {
 		?>
 		<div class="w3pie-game w3pie-callsign" style="--w3pie-len:<?php echo (int) $data['length']; ?>;--w3pie-rows:<?php echo (int) $data['guesses']; ?>" data-w3pie-callsign="<?php echo esc_attr( wp_json_encode( $data ) ); ?>">
 			<div class="w3pie-callsign__header">
-				<span class="w3pie-badge"><?php esc_html_e( 'Call sign of the day', 'w3pie-games' ); ?></span>
+				<span class="w3pie-badge w3pie-callsign__badge"><?php esc_html_e( 'Call sign of the day', 'w3pie-games' ); ?></span>
 				<span class="w3pie-callsign__date"><?php echo esc_html( wp_date( get_option( 'date_format', 'F j, Y' ), strtotime( $data['date'] . ' 12:00:00' ) ) ); ?></span>
 			</div>
 			<p class="w3pie-callsign__prompt">
@@ -318,7 +376,20 @@ class Callsign {
 				<p class="w3pie-callsign__answer"></p>
 				<p class="w3pie-callsign__stats"></p>
 				<p class="w3pie-callsign__next"></p>
-				<button type="button" class="w3pie-button" data-action="share"><?php esc_html_e( 'Copy my result', 'w3pie-games' ); ?></button>
+				<div class="w3pie-callsign__buttons">
+					<button type="button" class="w3pie-button" data-action="share"><?php esc_html_e( 'Copy my result', 'w3pie-games' ); ?></button>
+					<?php if ( $data['practice'] > 0 ) : ?>
+						<button type="button" class="w3pie-button w3pie-button--primary" data-action="practice"><?php esc_html_e( 'Practice', 'w3pie-games' ); ?></button>
+					<?php endif; ?>
+				</div>
+			</div>
+			<div class="w3pie-callsign__practice" hidden>
+				<p class="w3pie-callsign__tally"></p>
+				<div class="w3pie-callsign__buttons">
+					<button type="button" class="w3pie-button" data-action="skip"><?php esc_html_e( 'Skip', 'w3pie-games' ); ?></button>
+					<button type="button" class="w3pie-button w3pie-button--primary" data-action="next" hidden><?php esc_html_e( 'Next member', 'w3pie-games' ); ?></button>
+					<button type="button" class="w3pie-button w3pie-button--quiet" data-action="back"><?php esc_html_e( 'Back to today\'s game', 'w3pie-games' ); ?></button>
+				</div>
 			</div>
 			<div class="w3pie-callsign__keyboard" aria-label="<?php esc_attr_e( 'Keyboard', 'w3pie-games' ); ?>"></div>
 			<noscript><p><?php esc_html_e( 'This game needs JavaScript turned on.', 'w3pie-games' ); ?></p></noscript>
