@@ -198,9 +198,9 @@ test( 'share text has the grid and no answer', () => {
 	type( w, game.answer );
 	game.press( 'Enter' );
 	const text = api.shareText( game.data, game.guesses, game.won );
-	assert.match( text, new RegExp( '^W3PIE Call Sign ' + FUTURE + ' 2/6\\n' ) );
+	assert.match( text, new RegExp( '^W3PIE Call Sign Wordle 06\\.15\\.99\\n' + futureData.name + ' 2/6\\n' ) );
 	assert.ok( ! text.includes( game.answer ) );
-	assert.strictEqual( text.split( '\n' ).length, 3 );
+	assert.strictEqual( text.split( '\n' ).length, 4, 'title, name and score, two grid rows' );
 } );
 
 test( 'copied result ends with a link to the game page', async () => {
@@ -214,7 +214,8 @@ test( 'copied result ends with a link to the game page', async () => {
 	el.querySelector( '[data-action="share"]' ).click();
 	await new Promise( ( r ) => setTimeout( r, 10 ) );
 	const lines = copied.split( '\n' );
-	assert.strictEqual( lines[ lines.length - 1 ], 'Play at https://w3pie.test/index.php/w3pie-call-sign-wordle/' );
+	assert.strictEqual( lines[ lines.length - 1 ], 'https://w3pie.test/index.php/w3pie-call-sign-wordle/' );
+	assert.strictEqual( lines[ 1 ], futureData.name + ' 1/6' );
 	assert.ok( ! copied.includes( game.answer ), 'no answer in the copied text' );
 } );
 
@@ -456,4 +457,18 @@ test( 'on load, a game that runs off the screen scrolls into view under the menu
 	assert.strictEqual( top, 54, 'game starts just under the menu bar' );
 	assert.strictEqual( scrolls.length, 2 );
 	assert.ok( fitted( el ).tile > 0, 'refitted for the space under the bar' );
+} );
+
+test( 'copied result matches the club\'s format, X/6 for a loss', () => {
+	const { api } = page();
+	const grid = ( row ) => row.map( ( r ) => ( { right: 'right', place: 'place', none: 'none' }[ r ] ) );
+	const guesses = [
+		{ guess: 'A', result: grid( [ 'right', 'right', 'right', 'right', 'none' ] ) },
+		{ guess: 'B', result: grid( [ 'none', 'none', 'none', 'none', 'place' ] ) },
+	];
+	const data = { date: '2026-12-19', name: 'Test Member', guesses: 6 };
+	assert.strictEqual(
+		api.shareText( data, guesses, false, 'https://w3pie.org/index.php/w3pie-call-sign-wordle/' ),
+		'W3PIE Call Sign Wordle 12.19.26\nTest Member X/6\n\uD83D\uDFE9\uD83D\uDFE9\uD83D\uDFE9\uD83D\uDFE9\u2B1C\n\u2B1C\u2B1C\u2B1C\u2B1C\uD83D\uDFE8\nhttps://w3pie.org/index.php/w3pie-call-sign-wordle/'
+	);
 } );
