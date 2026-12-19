@@ -226,7 +226,7 @@
 	Crossword.prototype.enter = function ( cell, ch, advance ) {
 		cell.value = ch;
 		cell.input.value = ch;
-		cell.box.classList.remove( 'is-wrong' );
+		cell.box.classList.remove( 'is-wrong', 'is-x' );
 		if ( ! ch || ch !== cell.answer ) {
 			delete this.revealed[ cell.pos ];
 			cell.box.classList.remove( 'is-revealed' );
@@ -451,30 +451,155 @@
 		return this.cells.filter( Boolean );
 	};
 
+	/** True when the visitor asked their device for less motion, or can't tell. */
+	function lessMotion() {
+		if ( ! window.matchMedia ) {
+			return true;
+		}
+		return window.matchMedia( '(prefers-reduced-motion: reduce)' ).matches;
+	}
+
+	var SWEEP_MS = 320; // one square's highlight
+	var CONFETTI_COLORS = [ '#f5b301', '#2e7d32', '#1f5fa8', '#d84315', '#8e24aa', '#00897b' ];
+
+	/**
+	 * Check letters: a highlight runs along them one by one, then wrong letters
+	 * get a red X, and a finished, correct word or puzzle gets confetti.
+	 */
 	Crossword.prototype.check = function ( cells ) {
-		var wrong = 0;
+		var self = this;
+		var whole = cells.length > 0 && cells.length === this.allCells().length;
+		this.stopCheck();
+		if ( ! cells.length ) {
+			return;
+		}
+		if ( lessMotion() ) {
+			this.checkResult( cells, whole, false );
+			return;
+		}
+		var step = whole ? Math.max( 8, Math.min( 45, 1100 / cells.length ) ) : 90;
+		cells.forEach( function ( cell, i ) {
+			var box = cell.box;
+			box.classList.remove( 'is-sweep' );
+			void box.offsetWidth; // start the animation again on a second press
+			box.style.setProperty( '--w3pie-sweep-delay', Math.round( i * step ) + 'ms' );
+			box.classList.add( 'is-sweep' );
+		} );
+		this.checking = true;
+		this.status( whole ? 'Checking the puzzle\u2026' : 'Checking the word\u2026' );
+		this.checkTimer = window.setTimeout( function () {
+			self.checkTimer = null;
+			self.checking = false;
+			cells.forEach( function ( cell ) {
+				cell.box.classList.remove( 'is-sweep' );
+				cell.box.style.removeProperty( '--w3pie-sweep-delay' );
+			} );
+			self.checkResult( cells, whole, true );
+		}, Math.round( ( cells.length - 1 ) * step ) + SWEEP_MS );
+	};
+
+	Crossword.prototype.stopCheck = function () {
+		if ( this.checkTimer ) {
+			window.clearTimeout( this.checkTimer );
+			this.checkTimer = null;
+		}
+		this.checking = false;
+		this.allCells().forEach( function ( cell ) {
+			cell.box.classList.remove( 'is-sweep' );
+		} );
+	};
+
+	Crossword.prototype.checkResult = function ( cells, whole, animate ) {
+		var wrong = [];
 		var empty = 0;
 		cells.forEach( function ( cell ) {
 			if ( ! cell.value ) {
 				empty++;
-				return;
-			}
-			if ( cell.value !== cell.answer ) {
-				wrong++;
-				cell.box.classList.add( 'is-wrong' );
+			} else if ( cell.value !== cell.answer ) {
+				wrong.push( cell );
 			}
 		} );
-		if ( wrong ) {
-			this.status( wrong + ( wrong === 1 ? ' letter is' : ' letters are' ) + ' wrong. They are marked in red.' );
+		wrong.forEach( function ( cell ) {
+			cell.box.classList.add( 'is-wrong' );
+		} );
+		if ( animate ) {
+			this.flash( wrong.length ? wrong : cells.filter( function ( c ) {
+				return !! c.value;
+			} ), wrong.length ? 'is-x' : 'is-good' );
+		}
+		if ( wrong.length ) {
+			this.status( wrong.length + ( wrong.length === 1 ? ' letter is' : ' letters are' ) + ' wrong. They are marked in red.' );
 		} else if ( empty ) {
 			this.status( 'Everything you have filled in is right so far.' );
 		} else {
-			this.status( 'All correct.' );
+			this.status( whole ? 'All correct.' : 'That word is right!' );
+			if ( animate ) {
+				this.confetti( cells, whole );
+			}
 		}
+	};
+
+	/** A short mark on some squares: a red X ("is-x") or a green glow ("is-good"). */
+	Crossword.prototype.flash = function ( cells, cls ) {
+		cells.forEach( function ( cell ) {
+			cell.box.classList.remove( 'is-x', 'is-good' );
+			void cell.box.offsetWidth;
+			cell.box.classList.add( cls );
+		} );
+		window.setTimeout( function () {
+			cells.forEach( function ( cell ) {
+				cell.box.classList.remove( cls );
+			} );
+		}, 'is-x' === cls ? 1900 : 1300 );
+	};
+
+	/** A little burst of confetti from the middle of the checked squares. */
+	Crossword.prototype.confetti = function ( cells, big ) {
+		var root = this.root;
+		var base = root.getBoundingClientRect();
+		var left = Infinity;
+		var top = Infinity;
+		var right = -Infinity;
+		var bottom = -Infinity;
+		cells.forEach( function ( cell ) {
+			var r = cell.box.getBoundingClientRect();
+			left = Math.min( left, r.left );
+			top = Math.min( top, r.top );
+			right = Math.max( right, r.right );
+			bottom = Math.max( bottom, r.bottom );
+		} );
+		var layer = document.createElement( 'div' );
+		layer.className = 'w3pie-crossword__confetti';
+		layer.setAttribute( 'aria-hidden', 'true' );
+		layer.style.left = Math.round( ( left + right ) / 2 - base.left ) + 'px';
+		layer.style.top = Math.round( ( top + bottom ) / 2 - base.top ) + 'px';
+		var count = big ? 80 : 30;
+		var spread = big ? 260 : 140;
+		for ( var i = 0; i < count; i++ ) {
+			var bit = document.createElement( 'span' );
+			var angle = Math.random() * Math.PI * 2;
+			var dist = spread * ( 0.35 + Math.random() * 0.65 );
+			bit.style.setProperty( '--dx', Math.round( Math.cos( angle ) * dist ) + 'px' );
+			bit.style.setProperty( '--dy', Math.round( Math.sin( angle ) * dist * 0.7 - spread * 0.35 ) + 'px' );
+			bit.style.setProperty( '--rot', Math.round( Math.random() * 720 - 360 ) + 'deg' );
+			bit.style.animationDelay = Math.round( Math.random() * 120 ) + 'ms';
+			bit.style.background = CONFETTI_COLORS[ i % CONFETTI_COLORS.length ];
+			if ( i % 3 === 0 ) {
+				bit.style.borderRadius = '50%';
+			}
+			layer.appendChild( bit );
+		}
+		root.appendChild( layer );
+		window.setTimeout( function () {
+			if ( layer.parentNode ) {
+				layer.parentNode.removeChild( layer );
+			}
+		}, 1600 );
 	};
 
 	Crossword.prototype.reveal = function ( cells ) {
 		var self = this;
+		this.stopCheck();
 		cells.forEach( function ( cell ) {
 			if ( cell.value !== cell.answer ) {
 				cell.value = cell.answer;
@@ -482,17 +607,18 @@
 				self.revealed[ cell.pos ] = true;
 				cell.box.classList.add( 'is-revealed' );
 			}
-			cell.box.classList.remove( 'is-wrong' );
+			cell.box.classList.remove( 'is-wrong', 'is-x' );
 		} );
 		this.save();
 		this.checkSolved();
 	};
 
 	Crossword.prototype.clear = function () {
+		this.stopCheck();
 		this.allCells().forEach( function ( cell ) {
 			cell.value = '';
 			cell.input.value = '';
-			cell.box.classList.remove( 'is-wrong', 'is-revealed' );
+			cell.box.classList.remove( 'is-wrong', 'is-revealed', 'is-x', 'is-good' );
 		} );
 		this.revealed = {};
 		this.solved = false;

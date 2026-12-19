@@ -212,6 +212,11 @@ following" is shortened to "Which".
   and **Reveal puzzle** show only on past weeks' puzzles. A week ends at midnight
   on Monday morning in the site's time zone (Settings > General), and the buttons
   appear by themselves on a page that's already open when the week ends.
+- Checking is animated: a highlight runs along the word (or quickly across the
+  whole grid), then a red X pops on each wrong letter, or a finished, correct
+  word or puzzle glows green with a little confetti. With "reduce motion" turned
+  on in the visitor's device settings, the result shows at once with no
+  animation.
 - Progress is saved in the browser (localStorage) for each puzzle, so players
   can come back later on the same device. Nothing is sent to the server.
 

@@ -143,6 +143,93 @@
 .w3pie-crossword .w3pie-crossword__cell.is-revealed input.w3pie-crossword__input { color: var(--w3pie-revealed); }
 .w3pie-crossword.is-solved .w3pie-crossword__cell:not(.w3pie-crossword__cell--empty) { box-shadow: 0 0 0 1px var(--w3pie-good); }
 
+/*
+ * Check animation: a highlight runs along the letters, then a red X pops on
+ * wrong ones or a green glow and confetti show a finished, correct answer.
+ */
+.w3pie-crossword {
+	position: relative;
+}
+
+.w3pie-crossword .w3pie-crossword__cell.is-sweep {
+	animation: w3pie-sweep 320ms ease-out;
+	animation-delay: var(--w3pie-sweep-delay, 0ms);
+	z-index: 1;
+}
+
+@keyframes w3pie-sweep {
+	45% { background: #ffd54f; transform: scale(1.12); }
+}
+
+.w3pie-crossword .w3pie-crossword__cell.is-x::after {
+	/* Two red strokes drawn with gradients, so no font is needed. */
+	--w3pie-x-w: max(2px, calc(var(--w3pie-cell) * 0.07));
+	content: "";
+	position: absolute;
+	inset: 12%;
+	background:
+		linear-gradient(45deg, transparent calc(50% - var(--w3pie-x-w)), #d32f2f calc(50% - var(--w3pie-x-w)), #d32f2f calc(50% + var(--w3pie-x-w)), transparent calc(50% + var(--w3pie-x-w))),
+		linear-gradient(-45deg, transparent calc(50% - var(--w3pie-x-w)), #d32f2f calc(50% - var(--w3pie-x-w)), #d32f2f calc(50% + var(--w3pie-x-w)), transparent calc(50% + var(--w3pie-x-w)));
+	pointer-events: none;
+	animation: w3pie-x 1.8s ease-out both;
+}
+
+@keyframes w3pie-x {
+	0% { opacity: 0; transform: scale(0.3); }
+	12% { opacity: 1; transform: scale(1.15); }
+	20% { transform: scale(1) rotate(-8deg); }
+	28% { transform: rotate(8deg); }
+	36% { transform: rotate(0); }
+	75% { opacity: 1; }
+	100% { opacity: 0; }
+}
+
+.w3pie-crossword .w3pie-crossword__cell.is-good {
+	animation: w3pie-good 1.2s ease-out;
+}
+
+@keyframes w3pie-good {
+	0%,
+	30% { background: #b9e4bc; }
+}
+
+.w3pie-crossword__confetti {
+	position: absolute;
+	z-index: 5;
+	width: 0;
+	height: 0;
+	pointer-events: none;
+}
+
+.w3pie-crossword__confetti span {
+	position: absolute;
+	left: -4px;
+	top: -5px;
+	width: 8px;
+	height: 10px;
+	border-radius: 2px;
+	opacity: 0;
+	animation: w3pie-confetti 1.3s cubic-bezier(0.2, 0.7, 0.4, 1) both;
+}
+
+@keyframes w3pie-confetti {
+	0% { opacity: 1; transform: translate(0, 0) rotate(0); }
+	55% { opacity: 1; transform: translate(var(--dx), var(--dy)) rotate(calc(var(--rot) * 0.6)); }
+	100% { opacity: 0; transform: translate(calc(var(--dx) * 1.15), calc(var(--dy) + 90px)) rotate(var(--rot)); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.w3pie-crossword .w3pie-crossword__cell.is-sweep,
+	.w3pie-crossword .w3pie-crossword__cell.is-good,
+	.w3pie-crossword .w3pie-crossword__cell.is-x::after,
+	.w3pie-crossword__confetti span {
+		animation: none;
+	}
+	.w3pie-crossword__confetti {
+		display: none;
+	}
+}
+
 .w3pie-crossword__controls {
 	display: flex;
 	flex-wrap: wrap;
