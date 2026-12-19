@@ -86,4 +86,57 @@ return array(
 		T::ok( false !== strpos( $html, 'w3pie-preview__card--crossword' ) && false === strpos( $html, 'w3pie-preview__card--callsign' ), 'crossword only when there are no members' );
 		$GLOBALS['wpdb'] = null;
 	},
+
+	'the embed page holds only the crossword card, opens it in a new tab, and has no theme around it' => function () {
+		$puzzle  = ( new Puzzle_Builder( w3pie_test_bank() ) )->build( 'technician', '2026-W51', '2026-12-14', 20, 5 );
+		$preview = w3pie_test_preview(
+			array( 'callsign_members' => array( array( 'name' => 'Test Member', 'call' => 'K3TST' ) ) ),
+			array(
+				7 => array( 'post_type' => Crossword::POST_TYPE, 'post_status' => 'publish', 'post_title' => 'Technician Exam Crossword', 'meta' => array( Crossword::META_PUZZLE => json_encode( $puzzle ) ) ),
+			),
+			array( array( 'ID' => 40, 'post_type' => 'page' ) )
+		);
+		$html = $preview->embed_page( 'Play W3PIE Games', new DateTimeImmutable( '2026-12-19 10:00:00', wp_timezone() ) );
+		T::ok( 0 === strpos( $html, '<!doctype html>' ), 'a page of its own' );
+		T::ok( false !== strpos( $html, 'name="robots" content="noindex"' ) );
+		T::same( 1, substr_count( $html, 'target="_blank" rel="noopener"' ), 'the card opens a new tab' );
+		T::ok( false !== strpos( $html, 'w3pie-preview__card--crossword' ), 'this week\'s crossword' );
+		T::ok( false === strpos( $html, 'w3pie-preview__card--callsign' ) && false === strpos( $html, 'Test Member' ), 'no call sign card' );
+		T::ok( false !== strpos( $html, 'href="https://example.test/?p=7"' ), 'links to the puzzle page' );
+		T::ok( false !== strpos( $html, 'w3pie-preview--one' ) );
+		T::ok( false !== strpos( $html, 'Play W3PIE Games' ), 'heading' );
+		T::ok( false === strpos( $html, 'K3TST' ), 'no call sign in the page' );
+		T::same( array( 'w3pie-games-preview' ), $GLOBALS['w3pie_test']['printed_styles'] );
+		T::same( array( 'w3pie-games-preview', 'w3pie-games-embed-frame' ), $GLOBALS['w3pie_test']['printed_scripts'] );
+		T::ok( false !== strpos( $html, 'background: transparent' ) );
+	},
+
+	'on the site itself the cards open in the same tab' => function () {
+		$preview = w3pie_test_preview(
+			array( 'callsign_members' => array( array( 'name' => 'Test Member', 'call' => 'K3TST' ) ) ),
+			array(),
+			array( array( 'ID' => 40, 'post_type' => 'page' ) )
+		);
+		$html = $preview->render( '', new DateTimeImmutable( '2026-12-19 10:00:00', wp_timezone() ) );
+		T::ok( false === strpos( $html, 'target=' ) );
+	},
+
+	'with no games set up the embed page still links to the site' => function () {
+		$preview = w3pie_test_preview( array(), array(), array() );
+		$html    = $preview->embed_page( '', new DateTimeImmutable( '2026-12-19 10:00:00', wp_timezone() ) );
+		T::ok( false !== strpos( $html, 'w3pie-embed__empty' ) && false !== strpos( $html, 'href="https://example.test/"' ) );
+	},
+
+	'the code to paste names the embed page and the sizing script' => function () {
+		$preview = w3pie_test_preview( array(), array(), array() );
+		$code    = $preview->embed_snippet();
+		T::ok( false !== strpos( $code, '<iframe src="https://example.test/?w3pie-games-embed=1"' ), $code );
+		T::ok( false !== strpos( $code, 'data-w3pie-games' ) );
+		T::ok( false !== strpos( $code, 'title="W3PIE Games"' ) );
+		T::ok( 1 === preg_match( '#<script src="[^"]*assets/js/embed\.js" async></script>#', $code ), $code );
+		ob_start();
+		$preview->settings_embed();
+		$page = ob_get_clean();
+		T::ok( false !== strpos( $page, 'id="w3pie-embed-code"' ) && false !== strpos( $page, '&lt;iframe src=' ), 'shown escaped on the settings page' );
+	},
 );

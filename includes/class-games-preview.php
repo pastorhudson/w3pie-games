@@ -19,6 +19,9 @@ defined( 'ABSPATH' ) || exit;
  */
 class Games_Preview {
 
+	/** Query argument that asks for the page made to sit in a frame on another site. */
+	const EMBED_ARG = 'w3pie-games-embed';
+
 	/** @var Crossword */
 	private $crossword;
 
@@ -42,6 +45,8 @@ class Games_Preview {
 		add_action( 'init', array( $this, 'register_block' ), 20 );
 		add_shortcode( 'w3pie_games', array( $this, 'shortcode' ) );
 		add_action( 'widgets_init', array( $this, 'register_widget' ) );
+		add_action( 'template_redirect', array( $this, 'maybe_embed' ), 0 );
+		add_action( 'w3pie_games_settings_after', array( $this, 'settings_embed' ) );
 	}
 
 	/**
@@ -50,6 +55,7 @@ class Games_Preview {
 	public function register_assets() {
 		wp_register_style( 'w3pie-games-preview', W3PIE_GAMES_URL . 'blocks/games-preview/style.css', array( 'w3pie-games' ), W3PIE_GAMES_VERSION );
 		wp_register_script( 'w3pie-games-preview', W3PIE_GAMES_URL . 'blocks/games-preview/view.js', array( 'w3pie-games-store', 'w3pie-games-callsign' ), W3PIE_GAMES_VERSION, true );
+		wp_register_script( 'w3pie-games-embed-frame', W3PIE_GAMES_URL . 'assets/js/embed-frame.js', array(), W3PIE_GAMES_VERSION, true );
 	}
 
 	/**
@@ -175,12 +181,19 @@ class Games_Preview {
 	/**
 	 * The cards.
 	 *
-	 * @param string                  $title Optional heading.
-	 * @param \DateTimeImmutable|null $now   Current time; tests pass one.
+	 * @param string                  $title   Optional heading.
+	 * @param \DateTimeImmutable|null $now     Current time; tests pass one.
+	 * @param bool                    $new_tab Open the games in a new tab (the embed on other sites).
+	 * @param string[]                $games   Which cards: "callsign", "crossword" or both.
 	 * @return string
 	 */
-	public function render( $title = '', ?\DateTimeImmutable $now = null ) {
+	public function render( $title = '', ?\DateTimeImmutable $now = null, $new_tab = false, array $games = array( 'callsign', 'crossword' ) ) {
 		$data = $this->data( $now );
+		foreach ( array( 'callsign', 'crossword' ) as $game ) {
+			if ( ! in_array( $game, $games, true ) ) {
+				$data[ $game ] = null;
+			}
+		}
 		if ( ! $data['callsign'] && ! $data['crossword'] ) {
 			return '';
 		}
@@ -190,13 +203,13 @@ class Games_Preview {
 
 		ob_start();
 		?>
-		<div class="w3pie-game w3pie-preview" data-w3pie-preview="<?php echo esc_attr( wp_json_encode( $data ) ); ?>">
+		<div class="w3pie-game w3pie-preview<?php echo ( $data['callsign'] && $data['crossword'] ) ? '' : ' w3pie-preview--one'; ?>" data-w3pie-preview="<?php echo esc_attr( wp_json_encode( $data ) ); ?>">
 			<?php if ( '' !== trim( $title ) ) : ?>
 				<p class="w3pie-preview__heading"><?php echo esc_html( $title ); ?></p>
 			<?php endif; ?>
 			<div class="w3pie-preview__cards">
 				<?php if ( $data['callsign'] ) : $d = $data['callsign']; ?>
-					<a class="w3pie-preview__card w3pie-preview__card--callsign" href="<?php echo esc_url( $d['url'] ); ?>">
+					<a class="w3pie-preview__card w3pie-preview__card--callsign" href="<?php echo esc_url( $d['url'] ); ?>" <?php echo $new_tab ? 'target="_blank" rel="noopener"' : ''; ?>>
 						<span class="w3pie-preview__kicker"><?php esc_html_e( 'Call Sign of the Day', 'w3pie-games' ); ?></span>
 						<span class="w3pie-preview__title">
 							<?php esc_html_e( 'Do you know the call sign of', 'w3pie-games' ); ?>
@@ -221,7 +234,7 @@ class Games_Preview {
 					</a>
 				<?php endif; ?>
 				<?php if ( $data['crossword'] ) : $d = $data['crossword']; ?>
-					<a class="w3pie-preview__card w3pie-preview__card--crossword" href="<?php echo esc_url( $d['url'] ); ?>">
+					<a class="w3pie-preview__card w3pie-preview__card--crossword" href="<?php echo esc_url( $d['url'] ); ?>" <?php echo $new_tab ? 'target="_blank" rel="noopener"' : ''; ?>>
 						<span class="w3pie-preview__kicker"><?php esc_html_e( 'Weekly Crossword', 'w3pie-games' ); ?></span>
 						<span class="w3pie-preview__title">
 							<span class="w3pie-badge w3pie-badge--<?php echo esc_attr( sanitize_html_class( $d['level'] ) ); ?>"><?php echo esc_html( $d['levelLabel'] ); ?></span>
@@ -256,5 +269,110 @@ class Games_Preview {
 		</div>
 		<?php
 		return ob_get_clean();
+	}
+
+	/* ------------------------------------------------------------------ */
+	/* Embed on other websites                                              */
+	/* ------------------------------------------------------------------ */
+
+	/**
+	 * Address of the page that holds the cards for a frame on another site.
+	 *
+	 * @return string
+	 */
+	public function embed_url() {
+		return add_query_arg( self::EMBED_ARG, '1', home_url( '/' ) );
+	}
+
+	/**
+	 * The code to paste into another website: a frame with this week's
+	 * crossword card, and a small script that sets the frame's height to fit it.
+	 *
+	 * @return string
+	 */
+	public function embed_snippet() {
+		$src    = $this->embed_url();
+		$script = W3PIE_GAMES_URL . 'assets/js/embed.js';
+		return '<iframe src="' . esc_url( $src ) . '" title="' . esc_attr__( 'W3PIE Games', 'w3pie-games' ) . '" data-w3pie-games loading="lazy" style="display:block;width:100%;max-width:460px;height:560px;border:0;"></iframe>' . "\n"
+			. '<script src="' . esc_url( $script ) . '" async></script>';
+	}
+
+	/**
+	 * template_redirect: serve the frame page when asked for it.
+	 */
+	public function maybe_embed() {
+		if ( ! isset( $_GET[ self::EMBED_ARG ] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+			return;
+		}
+		$title = isset( $_GET['title'] ) ? sanitize_text_field( wp_unslash( $_GET['title'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+		// LiteSpeed Cache may still cache the page, but shouldn't rewrite its scripts.
+		if ( ! defined( 'LITESPEED_NO_OPTM' ) ) {
+			define( 'LITESPEED_NO_OPTM', true );
+		}
+		if ( ! headers_sent() ) {
+			header_remove( 'X-Frame-Options' );
+			header( 'Content-Type: text/html; charset=' . get_option( 'blog_charset', 'UTF-8' ) );
+			// Any website may show this page in a frame. It holds nothing private.
+			header( 'Content-Security-Policy: frame-ancestors *' );
+			header( 'X-Robots-Tag: noindex' );
+		}
+		echo $this->embed_page( substr( $title, 0, 80 ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+		exit;
+	}
+
+	/**
+	 * The frame page: this week's crossword card on a clear background, with
+	 * no theme around it. The card opens the puzzle on this site in a new tab.
+	 *
+	 * @param string                  $title Optional heading.
+	 * @param \DateTimeImmutable|null $now   Current time; tests pass one.
+	 * @return string
+	 */
+	public function embed_page( $title = '', ?\DateTimeImmutable $now = null ) {
+		$cards = $this->render( $title, $now, true, array( 'crossword' ) );
+		if ( '' === $cards ) {
+			$cards = '<p class="w3pie-embed__empty"><a href="' . esc_url( home_url( '/' ) ) . '" target="_blank" rel="noopener">' . esc_html( get_bloginfo( 'name' ) ) . '</a></p>';
+		}
+		wp_enqueue_script( 'w3pie-games-embed-frame' );
+		ob_start();
+		?>
+<!doctype html>
+<html <?php echo function_exists( 'get_language_attributes' ) ? get_language_attributes() : 'lang="en"'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>>
+<head>
+<meta charset="<?php echo esc_attr( get_option( 'blog_charset', 'UTF-8' ) ); ?>">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title><?php esc_html_e( 'W3PIE Games', 'w3pie-games' ); ?></title>
+<?php wp_print_styles( array( 'w3pie-games-preview' ) ); ?>
+<style>
+html, body { margin: 0; padding: 0; background: transparent; }
+body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; color: #1d2327; }
+.w3pie-embed { padding: 4px 4px 8px; }
+.w3pie-embed .w3pie-preview { margin: 0; }
+</style>
+</head>
+<body>
+<div class="w3pie-embed"><?php echo $cards; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></div>
+<?php wp_print_scripts( array( 'w3pie-games-preview', 'w3pie-games-embed-frame' ) ); ?>
+</body>
+</html>
+		<?php
+		return (string) ob_get_clean();
+	}
+
+	/**
+	 * Settings page: the code to put the games on another website.
+	 */
+	public function settings_embed() {
+		?>
+		<h2 id="w3pie-embed"><?php esc_html_e( 'Put the crossword on another website', 'w3pie-games' ); ?></h2>
+		<p><?php esc_html_e( 'Paste this code into any web page to show a preview of this week\'s crossword there. Clicking it opens the puzzle on this site in a new tab. It moves to the new puzzle each week by itself.', 'w3pie-games' ); ?></p>
+		<p><textarea class="large-text code" rows="4" readonly onclick="this.select()" id="w3pie-embed-code"><?php echo esc_textarea( $this->embed_snippet() ); ?></textarea></p>
+		<p class="description">
+			<?php esc_html_e( 'The script sets the frame\'s height to fit the preview; without it the frame stays 560px tall. Add &title=Your heading to the frame\'s address for a heading above it.', 'w3pie-games' ); ?>
+			<?php esc_html_e( 'Browsers keep a site\'s saved games apart from frames on other sites, so the preview there invites people to play but usually doesn\'t show their progress.', 'w3pie-games' ); ?>
+		</p>
+		<p><a class="button" href="<?php echo esc_url( $this->embed_url() ); ?>" target="_blank" rel="noopener"><?php esc_html_e( 'See what the frame shows', 'w3pie-games' ); ?></a></p>
+		<?php
 	}
 }

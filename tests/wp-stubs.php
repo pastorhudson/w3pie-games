@@ -187,3 +187,16 @@ function wp_get_document_title() { return 'Call Sign "Wordle" &#8211; W3PIE'; }
 function get_bloginfo( $k ) { return 'W3PIE'; }
 function get_post_type_archive_link( $t ) { return 'https://example.test/crosswords/'; }
 function get_the_title( $id ) { return isset( $GLOBALS["w3pie_test"]["posts"][ $id ]["post_title"] ) ? $GLOBALS["w3pie_test"]["posts"][ $id ]["post_title"] : ""; }
+
+// Games preview embed.
+function wp_print_styles( $handles = array() ) {
+	$GLOBALS['w3pie_test']['printed_styles'] = (array) $handles;
+	echo '<!-- styles: ' . implode( ' ', (array) $handles ) . ' -->';
+}
+function wp_print_scripts( $handles = array() ) {
+	$GLOBALS['w3pie_test']['printed_scripts'] = (array) $handles;
+	echo '<!-- scripts: ' . implode( ' ', (array) $handles ) . ' -->';
+}
+function sanitize_text_field( $s ) { return trim( preg_replace( '/[\r\n\t ]+/', ' ', strip_tags( (string) $s ) ) ); }
+function esc_attr__( $s ) { return htmlspecialchars( (string) $s, ENT_QUOTES, 'UTF-8' ); }
+function esc_textarea( $s ) { return htmlspecialchars( (string) $s, ENT_QUOTES, 'UTF-8' ); }

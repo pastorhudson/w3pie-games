@@ -35,6 +35,9 @@
 	.w3pie-preview__cards {
 		grid-template-columns: 1fr 1fr;
 	}
+	.w3pie-preview--one .w3pie-preview__cards {
+		grid-template-columns: minmax(0, 460px);
+	}
 }
 
 .w3pie-game.w3pie-preview a.w3pie-preview__card {
