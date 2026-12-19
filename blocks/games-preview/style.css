@@ -200,6 +200,28 @@
 	font-weight: 800 !important;
 }
 
+/* Who made the games: shown on the embed on other websites. */
+.w3pie-game.w3pie-preview .w3pie-preview__credit {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	margin-top: 4px;
+	padding-top: 10px;
+	border-top: 1px solid rgba(246, 240, 225, 0.2);
+	color: #cfe3f5 !important;
+	font-size: 13px !important;
+	font-weight: 600 !important;
+	line-height: 1.3 !important;
+}
+
+.w3pie-game.w3pie-preview .w3pie-preview__credit img {
+	flex: none;
+	width: 22px !important;
+	height: 22px !important;
+	margin: 0 !important;
+	border-radius: 4px;
+}
+
 .w3pie-preview__cta::after {
 	content: " \2192";
 }

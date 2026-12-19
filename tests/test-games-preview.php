@@ -104,6 +104,8 @@ return array(
 		T::ok( false === strpos( $html, 'w3pie-preview__card--callsign' ) && false === strpos( $html, 'Test Member' ), 'no call sign card' );
 		T::ok( false !== strpos( $html, 'href="https://example.test/?p=7"' ), 'links to the puzzle page' );
 		T::ok( false !== strpos( $html, 'w3pie-preview--one' ) );
+		T::ok( false !== strpos( $html, 'A game from W3PIE · Uniontown Amateur Radio Club' ), 'says who made it' );
+		T::ok( false !== strpos( $html, 'assets/icon/icon-128x128.png' ), 'with the W3PIE icon' );
 		T::ok( false !== strpos( $html, 'Play W3PIE Games' ), 'heading' );
 		T::ok( false === strpos( $html, 'K3TST' ), 'no call sign in the page' );
 		T::same( array( 'w3pie-games-preview' ), $GLOBALS['w3pie_test']['printed_styles'] );
@@ -119,6 +121,7 @@ return array(
 		);
 		$html = $preview->render( '', new DateTimeImmutable( '2026-12-19 10:00:00', wp_timezone() ) );
 		T::ok( false === strpos( $html, 'target=' ) );
+		T::ok( false === strpos( $html, 'w3pie-preview__credit' ), 'no credit line on the club\'s own site' );
 	},
 
 	'with no games set up the embed page still links to the site' => function () {

@@ -396,6 +396,8 @@ member's own site. **W3PIE Games > Settings** has the code to paste, under
 
 - It shows the newest published crossword and moves to the new one each week.
   Clicking it opens the puzzle on w3pie.org in a new tab.
+- A line with the W3PIE icon says who made it: "A game from W3PIE · Uniontown
+  Amateur Radio Club", from the club name and call sign in Settings.
 - The script fits the frame's height to the preview. Without it the frame
   stays 560px tall.
 - Add `&title=Play%20the%20W3PIE%20Crossword` to the frame's address for a

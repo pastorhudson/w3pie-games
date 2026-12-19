@@ -185,9 +185,10 @@ class Games_Preview {
 	 * @param \DateTimeImmutable|null $now     Current time; tests pass one.
 	 * @param bool                    $new_tab Open the games in a new tab (the embed on other sites).
 	 * @param string[]                $games   Which cards: "callsign", "crossword" or both.
+	 * @param string                  $credit  Who made the games, shown on each card (the embed on other sites).
 	 * @return string
 	 */
-	public function render( $title = '', ?\DateTimeImmutable $now = null, $new_tab = false, array $games = array( 'callsign', 'crossword' ) ) {
+	public function render( $title = '', ?\DateTimeImmutable $now = null, $new_tab = false, array $games = array( 'callsign', 'crossword' ), $credit = '' ) {
 		$data = $this->data( $now );
 		foreach ( array( 'callsign', 'crossword' ) as $game ) {
 			if ( ! in_array( $game, $games, true ) ) {
@@ -231,6 +232,9 @@ class Games_Preview {
 							?>
 						</span>
 						<span class="w3pie-preview__cta"><?php esc_html_e( 'Play today\'s game', 'w3pie-games' ); ?></span>
+						<?php if ( '' !== $credit ) : ?>
+							<span class="w3pie-preview__credit"><img src="<?php echo esc_url( W3PIE_GAMES_URL . 'assets/icon/icon-128x128.png' ); ?>" alt="" width="22" height="22" /><?php echo esc_html( $credit ); ?></span>
+						<?php endif; ?>
 					</a>
 				<?php endif; ?>
 				<?php if ( $data['crossword'] ) : $d = $data['crossword']; ?>
@@ -263,6 +267,9 @@ class Games_Preview {
 							?>
 						</span>
 						<span class="w3pie-preview__cta"><?php esc_html_e( 'Play this week\'s puzzle', 'w3pie-games' ); ?></span>
+						<?php if ( '' !== $credit ) : ?>
+							<span class="w3pie-preview__credit"><img src="<?php echo esc_url( W3PIE_GAMES_URL . 'assets/icon/icon-128x128.png' ); ?>" alt="" width="22" height="22" /><?php echo esc_html( $credit ); ?></span>
+						<?php endif; ?>
 					</a>
 				<?php endif; ?>
 			</div>
@@ -282,6 +289,21 @@ class Games_Preview {
 	 */
 	public function embed_url() {
 		return add_query_arg( self::EMBED_ARG, '1', home_url( '/' ) );
+	}
+
+	/**
+	 * Who made the games, for the embed: "A game from W3PIE · Uniontown
+	 * Amateur Radio Club", from the club name and call sign in Settings.
+	 *
+	 * @return string
+	 */
+	public function credit() {
+		$settings = new Settings();
+		$call     = trim( (string) $settings->get( 'print_call_sign' ) );
+		$club     = trim( (string) $settings->get( 'print_club_name' ) );
+		/* translators: %s: club call sign */
+		$text = sprintf( __( 'A game from %s', 'w3pie-games' ), '' !== $call ? $call : get_bloginfo( 'name' ) );
+		return '' !== $club ? $text . ' · ' . $club : $text;
 	}
 
 	/**
@@ -329,7 +351,7 @@ class Games_Preview {
 	 * @return string
 	 */
 	public function embed_page( $title = '', ?\DateTimeImmutable $now = null ) {
-		$cards = $this->render( $title, $now, true, array( 'crossword' ) );
+		$cards = $this->render( $title, $now, true, array( 'crossword' ), $this->credit() );
 		if ( '' === $cards ) {
 			$cards = '<p class="w3pie-embed__empty"><a href="' . esc_url( home_url( '/' ) ) . '" target="_blank" rel="noopener">' . esc_html( get_bloginfo( 'name' ) ) . '</a></p>';
 		}
