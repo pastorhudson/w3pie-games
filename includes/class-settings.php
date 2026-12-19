@@ -349,7 +349,7 @@ class Settings {
 									<?php esc_html_e( 'Update the members list each time the roster page is saved', 'w3pie-games' ); ?>
 								</label>
 							</p>
-							<p class="description"><?php esc_html_e( 'The page needs a table (a Table block works) with a heading row: a column with "Call" in its heading and a "Name" column, or "First name" and "Last name" columns. Other columns are ignored. A picture of the roster can\'t be read. Use "Read the roster page now" below for a one-time update.', 'w3pie-games' ); ?></p>
+							<p class="description"><?php esc_html_e( 'The page needs a table (a Table block works) with a heading row: a "Call" or "Call sign" column, and a "Name" column or "First" and "Last" columns. Other columns are ignored. A picture of the roster can\'t be read. Use "Read the roster page now" below for a one-time update.', 'w3pie-games' ); ?></p>
 						</td>
 					</tr>
 				</table>
