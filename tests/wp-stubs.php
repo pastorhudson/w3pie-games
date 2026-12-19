@@ -134,6 +134,7 @@ function attachment_url_to_postid( $url ) { return isset( $GLOBALS['w3pie_test']
 function get_theme_mod( $name ) { return isset( $GLOBALS['w3pie_test']['theme_mods'][ $name ] ) ? $GLOBALS['w3pie_test']['theme_mods'][ $name ] : false; }
 function get_attached_file( $id ) { return isset( $GLOBALS['w3pie_test']['files'][ $id ] ) ? $GLOBALS['w3pie_test']['files'][ $id ] : false; }
 function plugin_basename( $file ) { return basename( dirname( $file ) ) . '/' . basename( $file ); }
+function plugins_url( $path = '', $plugin = '' ) { return 'https://example.test/wp-content/plugins/' . basename( dirname( $plugin ) ) . '/' . ltrim( $path, '/' ); }
 function get_site_transient( $k ) { return isset( $GLOBALS['w3pie_test']['transients'][ $k ] ) ? $GLOBALS['w3pie_test']['transients'][ $k ] : false; }
 function set_site_transient( $k, $v, $ttl = 0 ) { $GLOBALS['w3pie_test']['transients'][ $k ] = $v; $GLOBALS['w3pie_test']['transient_ttl'][ $k ] = $ttl; return true; }
 function delete_site_transient( $k ) { unset( $GLOBALS['w3pie_test']['transients'][ $k ] ); return true; }
