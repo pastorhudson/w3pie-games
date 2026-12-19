@@ -363,7 +363,7 @@ test( 'result and skip messages are large, with the call sign picked out', async
 	const answer = el.querySelector( '.w3pie-callsign__answer' );
 	assert.match( answer.textContent, new RegExp( 'Out of tries\\. ' + futureData.name + ' is ' + game.answer ) );
 	assert.strictEqual( answer.querySelector( '.w3pie-callsign__call' ).textContent, game.answer );
-	assert.ok( parseFloat( w.getComputedStyle( answer ).fontSize ) >= 22, 'answer line at least 22px' );
+	assert.ok( parseFloat( w.getComputedStyle( answer ).fontSize ) >= 20, 'answer line at least 20px' );
 	assert.strictEqual( el.querySelector( '.w3pie-callsign__status' ).textContent, '', 'no second line saying the same thing' );
 
 	el.querySelector( '[data-action="practice"]' ).click();
@@ -373,5 +373,87 @@ test( 'result and skip messages are large, with the call sign picked out', async
 	const status = el.querySelector( '.w3pie-callsign__status' );
 	assert.ok( status.classList.contains( 'is-result' ) );
 	assert.strictEqual( status.querySelector( '.w3pie-callsign__call' ).textContent, skippedCall );
-	assert.ok( parseFloat( w.getComputedStyle( status ).fontSize ) >= 22, 'skip line at least 22px' );
+	assert.ok( parseFloat( w.getComputedStyle( status ).fontSize ) >= 20, 'skip line at least 20px' );
+} );
+
+// jsdom has no layout, so these tests give the elements the sizes a phone would.
+function fakeLayout( w, game, opts ) {
+	const rect = ( h, top ) => () => ( { top: top || 0, bottom: ( top || 0 ) + h, height: h, width: 0, left: 0, right: 0 } );
+	const tile = opts.tile || 72;
+	const key = opts.key || 58;
+	const keyRows = opts.keyboard === false ? 0 : 4;
+	const kb = keyRows ? keyRows * key + 3 * 8 : 0;
+	const board = game.data.guesses * tile + ( game.data.guesses - 1 ) * 6;
+	Object.defineProperty( game.root, 'clientWidth', { value: opts.width, configurable: true } );
+	game.rows[ 0 ].tiles[ 0 ].getBoundingClientRect = rect( tile );
+	game.keyboardEl.getBoundingClientRect = rect( kb );
+	game.keyboardEl.querySelector( 'button' ).getBoundingClientRect = rect( key );
+	game.root.getBoundingClientRect = rect( opts.other + board + kb, opts.top || 0 );
+	Object.defineProperty( w, 'innerHeight', { value: opts.view, configurable: true } );
+	Object.defineProperty( w, 'innerWidth', { value: opts.width, configurable: true } );
+}
+
+function fitted( el ) {
+	return {
+		tile: parseInt( el.style.getPropertyValue( '--w3pie-tile-fit' ), 10 ),
+		key: parseInt( el.style.getPropertyValue( '--w3pie-key-h' ), 10 ),
+	};
+}
+
+test( 'on a phone, tiles and keys shrink so the whole game and keyboard fit', () => {
+	const { w, el, game } = page();
+	// An iPhone in Safari: 393px wide, about 740px of page showing, 50px menu bar.
+	game.cover = 50;
+	fakeLayout( w, game, { width: 393, view: 740, other: 240 } );
+	game.fit();
+	const { tile, key } = fitted( el );
+	const height = 240 + 6 * tile + 5 * 6 + 4 * key + 3 * 8;
+	assert.ok( height <= 740 - 50, 'fits under the menu bar: ' + height + 'px' );
+	assert.ok( height > 740 - 50 - 40, 'and uses the space: ' + height + 'px' );
+	assert.ok( tile >= 26 && key >= 34 );
+} );
+
+test( 'on a tall screen, tiles grow up to what the width allows', () => {
+	const { w, el, game } = page();
+	fakeLayout( w, game, { width: 600, view: 1400, other: 240 } );
+	game.fit();
+	assert.strictEqual( fitted( el ).tile, 80, 'largest size' );
+	fakeLayout( w, game, { width: 300, view: 1400, other: 240 } );
+	game.fit();
+	const narrow = fitted( el ).tile;
+	assert.ok( narrow * futureData.length + ( futureData.length - 1 ) * 6 <= 300, 'never wider than the column' );
+} );
+
+test( 'once the day is over the keyboard hides and the result gets its room', () => {
+	const { w, el, game } = page();
+	type( w, game.answer );
+	game.press( 'Enter' );
+	const css = fs.readFileSync( path.join( root, 'blocks/callsign/style.css' ), 'utf8' );
+	assert.match( css, /:not\(\.is-practice\)\.is-won \.w3pie-callsign__keyboard/ );
+	fakeLayout( w, game, { width: 393, view: 740, other: 420, keyboard: false } );
+	game.fit();
+	const { tile } = fitted( el );
+	assert.ok( 420 + 6 * tile + 30 <= 740 - 12, 'result and board fit together' );
+} );
+
+test( 'on load, a game that runs off the screen scrolls into view under the menu bar', () => {
+	const { w, el, game } = page();
+	const scrolls = [];
+	const bar = w.document.createElement( 'nav' );
+	bar.style.position = 'sticky';
+	bar.getBoundingClientRect = () => ( { top: 0, bottom: 50, height: 50 } );
+	w.document.body.prepend( bar );
+	w.document.elementFromPoint = () => bar;
+	let top = 300;
+	w.scrollBy = ( x, y ) => {
+		scrolls.push( y );
+		top -= y;
+	};
+	fakeLayout( w, game, { width: 393, view: 740, other: 240 } );
+	game.root.getBoundingClientRect = () => ( { top, bottom: top + 900, height: 900 } );
+	game.scrollIntoPlace();
+	assert.strictEqual( game.cover, 50, 'menu bar found' );
+	assert.strictEqual( top, 54, 'game starts just under the menu bar' );
+	assert.strictEqual( scrolls.length, 2 );
+	assert.ok( fitted( el ).tile > 0, 'refitted for the space under the bar' );
 } );

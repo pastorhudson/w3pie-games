@@ -10,17 +10,19 @@
 	--w3pie-len: 5;
 	--w3pie-rows: 6;
 	--w3pie-gap: 6px;
-	/* Widest the column allows, no bigger than 72px, and short enough that
-	   every row and the keyboard fit in the window's height. */
-	--w3pie-tile: clamp(
-		34px,
+	/* Before the script measures the page: as wide as the column allows, up
+	   to 72px. The script then sets --w3pie-tile-fit and --w3pie-key-h so the
+	   whole game, keyboard included, fits on the screen. */
+	--w3pie-tile-auto: clamp(
+		30px,
 		min(
 			72px,
 			calc((100cqi - (var(--w3pie-len) - 1) * var(--w3pie-gap)) / var(--w3pie-len)),
-			calc((100vh - 330px) / var(--w3pie-rows) - var(--w3pie-gap))
+			calc((100vh - 420px) / var(--w3pie-rows) - var(--w3pie-gap))
 		),
 		72px
 	);
+	--w3pie-tile: var(--w3pie-tile-fit, var(--w3pie-tile-auto));
 	--w3pie-cs-right: #2e7d32;
 	--w3pie-cs-place: #b8860b;
 	--w3pie-cs-none: #6b7280;
@@ -29,7 +31,7 @@
 	box-sizing: border-box;
 	width: 100%;
 	max-width: 600px;
-	margin: 24px auto;
+	margin: 8px auto 16px;
 	font-size: 16px;
 	text-align: center;
 }
@@ -40,7 +42,7 @@
 	justify-content: center;
 	align-items: center;
 	gap: 0.5em 0.75em;
-	margin-bottom: 0.5em;
+	margin-bottom: 4px;
 }
 
 .w3pie-callsign__date {
@@ -81,10 +83,11 @@
 	overflow-wrap: anywhere;
 }
 
-.w3pie-callsign__hint {
-	font-size: 0.9em;
+.w3pie-game.w3pie-callsign .w3pie-callsign__hint {
+	font-size: 15px !important;
+	line-height: 1.3 !important;
 	opacity: 0.8;
-	margin: 0 0 0.75em;
+	margin: 0 0 10px !important;
 }
 
 /* Board: one row per try, one tile per character of today's call sign. */
@@ -92,7 +95,7 @@
 	display: grid;
 	gap: var(--w3pie-gap);
 	justify-content: center;
-	margin: 0 auto 0.75em;
+	margin: 0 auto 6px;
 }
 
 .w3pie-callsign__row {
@@ -142,17 +145,21 @@
 .w3pie-callsign__tile[data-state="none"] { background: var(--w3pie-cs-none); }
 
 .w3pie-game.w3pie-callsign .w3pie-callsign__status {
-	min-height: 1.4em;
-	margin: 4px 0 10px !important;
+	/* Room for two lines, so the board doesn't move as messages change. */
+	min-height: 52px;
+	margin: 0 0 6px !important;
 	font-size: clamp(16px, 4cqi, 19px) !important;
 	line-height: 1.35 !important;
 }
 
 /* A result or a skip: "Out of tries. Pat Lee is N3XYZ." */
+.w3pie-game.w3pie-callsign .w3pie-callsign__answer {
+	margin: 4px 0 !important;
+}
+
 .w3pie-game.w3pie-callsign .w3pie-callsign__status.is-result,
 .w3pie-game.w3pie-callsign .w3pie-callsign__answer {
-	margin: 8px 0 !important;
-	font-size: clamp(22px, 6cqi, 30px) !important;
+	font-size: clamp(20px, 5.5cqi, 30px) !important;
 	font-weight: 700 !important;
 	line-height: 1.25 !important;
 }
@@ -209,7 +216,7 @@
 	flex: 1 1 0 !important;
 	min-width: 0 !important;
 	max-width: 56px !important;
-	height: clamp(42px, 7vh, 58px) !important;
+	height: var(--w3pie-key-h, clamp(36px, 6vh, 58px)) !important;
 	margin: 0 !important;
 	padding: 0 !important;
 	border: 0 !important;
@@ -247,9 +254,10 @@
 .w3pie-game.w3pie-callsign button.w3pie-callsign__key[data-state="place"] { background: var(--w3pie-cs-place) !important; }
 .w3pie-game.w3pie-callsign button.w3pie-callsign__key[data-state="none"] { background: var(--w3pie-cs-none) !important; }
 
-.w3pie-callsign.is-won .w3pie-callsign__keyboard,
-.w3pie-callsign.is-lost .w3pie-callsign__keyboard {
-	opacity: 0.6;
+/* The day's game is over: the keyboard isn't needed, so the result gets its room. */
+.w3pie-callsign:not(.is-practice).is-won .w3pie-callsign__keyboard,
+.w3pie-callsign:not(.is-practice).is-lost .w3pie-callsign__keyboard {
+	display: none;
 }
 
 @media (prefers-reduced-motion: reduce) {
