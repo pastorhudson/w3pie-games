@@ -1,4 +1,9 @@
-/* W3PIE Crossword */
+/*
+ * W3PIE Crossword
+ *
+ * Square sizes are in px, not rem: some themes (ColorMag on w3pie.org) set the
+ * root font size to 10px, which shrank rem-sized squares to 24px.
+ */
 .w3pie-crossword {
 	container-type: inline-size;
 	margin: 1.5em 0;
@@ -48,7 +53,8 @@
 }
 
 .w3pie-crossword__grid {
-	--w3pie-cell: min(2.4rem, calc((100cqi - var(--w3pie-cols) * 1px - 2px) / var(--w3pie-cols)));
+	/* As wide as the column allows, up to 40px a square. */
+	--w3pie-cell: min(40px, calc((100cqi - var(--w3pie-cols) * 1px - 2px) / var(--w3pie-cols)));
 	display: grid;
 	grid-template-columns: repeat(var(--w3pie-cols), var(--w3pie-cell));
 	gap: 1px;
@@ -80,7 +86,8 @@
 	position: absolute;
 	top: 1px;
 	left: 2px;
-	font-size: calc(var(--w3pie-cell) * 0.28);
+	/* Readable on small phone squares too. */
+	font-size: max(8px, calc(var(--w3pie-cell) * 0.28));
 	line-height: 1;
 	color: #1d2327;
 	pointer-events: none;

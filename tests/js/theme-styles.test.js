@@ -44,3 +44,12 @@ test( 'wrong letters still show in red', () => {
 	const { style } = input( 'is-wrong' );
 	assert.strictEqual( style.textDecoration, 'line-through' );
 } );
+
+test( 'crossword squares are sized in px, so a 10px root font size does not shrink them', () => {
+	const css = fs.readFileSync( path.join( __dirname, '../../blocks/crossword/style.css' ), 'utf8' );
+	const noComments = css.replace( /\/\*[\s\S]*?\*\//g, '' );
+	// ColorMag sets the root font size to 10px, which made rem sizes tiny.
+	assert.ok( ! /\d\s*rem\b/.test( noComments ), 'no rem units in the crossword styles' );
+	assert.match( noComments, /--w3pie-cell:\s*min\(\s*40px/, 'squares grow to 40px on a wide column' );
+	assert.match( noComments, /font-size:\s*max\(\s*8px/, 'square numbers stay readable' );
+} );
