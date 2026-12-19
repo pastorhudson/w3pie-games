@@ -26,6 +26,7 @@ require W3PIE_GAMES_DIR . 'includes/callsign/class-roster.php';
 require W3PIE_GAMES_DIR . 'includes/callsign/class-daily.php';
 require W3PIE_GAMES_DIR . 'includes/callsign/class-callsign.php';
 require W3PIE_GAMES_DIR . 'includes/class-games-preview.php';
+require W3PIE_GAMES_DIR . 'includes/class-games-list.php';
 
 /** Shared helper: the question bank over the shipped pools. */
 function w3pie_test_bank() {

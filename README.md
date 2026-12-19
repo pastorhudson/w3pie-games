@@ -357,6 +357,24 @@ The day's call sign is in the page in a lightly scrambled form so it doesn't
 show in a quick look at the page source. It isn't a secret: call signs are
 public, and anyone who reads the code can find it.
 
+## Games page
+
+The **W3PIE Games List** block (or the shortcode `[w3pie_games_list]`) lists
+every game on one page, for a "Games" link in the site's menu. Each game gets
+a card with its picture, how often it changes, what it is, a line about the
+current round ("Today: do you know the call sign of …?" or "This week: General
+exam"), and a button to play.
+
+- Make a page called Games, add the block, publish it, and add the page to
+  the menu under Appearance > Menus (or the Site Editor's navigation).
+- The block has an optional introduction line in its settings. The shortcode
+  takes it as `[w3pie_games_list intro="Free games from the club."]`.
+- The crossword card also links to past puzzles: the page with the
+  W3PIE Crossword Archive block if there is one, or else `/crosswords/`.
+- A game that isn't set up yet (no members, no game page or no published
+  puzzle) is left out.
+- A game added later can add its own card with the `w3pie_games_list` filter.
+
 ## Games preview (home page or sidebar)
 
 A preview shows today's call sign game and this week's crossword as two cards
@@ -484,11 +502,13 @@ includes/class-updater.php           updates from GitHub releases on the Plugins
 includes/crossword/                  crossword: generator, schedule, posts, rendering, printed sheet
 includes/callsign/                   call sign game: members list, daily pick, scoring, rendering
 includes/class-games-preview*.php    games preview block, shortcode and sidebar widget
+includes/class-games-list.php        games list block and shortcode
 includes/pdf/                        small PDF writer and font widths for printing
 blocks/crossword/                    crossword block (editor + front end)
 blocks/crossword-archive/            archive list block
 blocks/callsign/                     call sign game block (editor + front end)
 blocks/games-preview/                games preview block for the home page or sidebar
+blocks/games-list/                   games list block for a Games page
 assets/                              shared CSS, progress store and the embed scripts
 data/pools/                          Technician, General and Extra pools (JSON)
 tools/build_pools.py                 rebuilds data/pools

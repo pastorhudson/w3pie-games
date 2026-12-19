@@ -1,0 +1,17 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "w3pie/games-list",
+	"version": "0.1.0",
+	"title": "W3PIE Games List",
+	"category": "widgets",
+	"icon": "games",
+	"description": "Every W3PIE game on one page: a picture, what it is, how often it changes and a button to play. For a Games page in the site's menu.",
+	"keywords": [ "games", "crossword", "call sign", "wordle", "list", "page" ],
+	"textdomain": "w3pie-games",
+	"attributes": {
+		"intro": { "type": "string", "default": "" }
+	},
+	"supports": { "html": false, "align": [ "wide", "full" ] },
+	"editorScript": "file:./index.js"
+}

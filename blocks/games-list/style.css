@@ -1,0 +1,161 @@
+/*
+ * W3PIE Games List: one card per game. Sizes are in px (the w3pie.org theme
+ * sets a 10px root font size), and link and text styles use a doubled class
+ * and !important where theme styles would otherwise win.
+ */
+.w3pie-games-list {
+	--w3pie-navy: #0a2442;
+	--w3pie-navy-top: #164a84;
+	--w3pie-amber: #f5b301;
+	container-type: inline-size;
+	margin: 16px 0 24px;
+	font-size: 16px;
+	line-height: 1.5;
+}
+
+.w3pie-game.w3pie-games-list .w3pie-games-list__intro {
+	margin: 0 0 16px !important;
+	font-size: 18px !important;
+}
+
+.w3pie-games-list__cards {
+	display: grid;
+	grid-template-columns: 1fr;
+	gap: 20px;
+}
+
+@container (min-width: 680px) {
+	.w3pie-games-list__cards {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+}
+
+.w3pie-games-list__card {
+	display: flex;
+	flex-direction: column;
+	overflow: hidden;
+	border-radius: 12px;
+	background: linear-gradient(160deg, var(--w3pie-navy-top), var(--w3pie-navy));
+	box-shadow: 0 2px 8px rgba(0, 0, 0, 0.18);
+	color: #f6f0e1;
+}
+
+.w3pie-game.w3pie-games-list a.w3pie-games-list__art {
+	display: block !important;
+	border: 0 !important;
+	box-shadow: none !important;
+}
+
+.w3pie-game.w3pie-games-list .w3pie-games-list__art img {
+	display: block;
+	width: 100% !important;
+	height: auto !important;
+	max-width: none !important;
+	margin: 0 !important;
+	aspect-ratio: 1200 / 630;
+	border: 0 !important;
+	border-radius: 0 !important;
+}
+
+.w3pie-games-list__body {
+	display: flex;
+	flex: 1;
+	flex-direction: column;
+	gap: 10px;
+	padding: 18px 20px 20px;
+}
+
+.w3pie-game.w3pie-games-list .w3pie-games-list__name {
+	margin: 0 !important;
+	padding: 0 !important;
+	font-size: 24px !important;
+	font-weight: 800 !important;
+	line-height: 1.2 !important;
+}
+
+.w3pie-game.w3pie-games-list .w3pie-games-list__name a,
+.w3pie-game.w3pie-games-list .w3pie-games-list__name a:hover,
+.w3pie-game.w3pie-games-list .w3pie-games-list__name a:visited {
+	color: #ffffff !important;
+	text-decoration: none !important;
+	border: 0 !important;
+	box-shadow: none !important;
+}
+
+.w3pie-game.w3pie-games-list .w3pie-games-list__when {
+	margin: 0 !important;
+	color: var(--w3pie-amber) !important;
+	font-size: 13px !important;
+	font-weight: 800 !important;
+	letter-spacing: 0.1em;
+	text-transform: uppercase !important;
+}
+
+.w3pie-game.w3pie-games-list .w3pie-games-list__about {
+	margin: 0 !important;
+	color: #dce9f6 !important;
+	font-size: 16px !important;
+	line-height: 1.5 !important;
+}
+
+.w3pie-game.w3pie-games-list .w3pie-games-list__today {
+	margin: 0 !important;
+	padding: 8px 12px;
+	border-radius: 6px;
+	background: rgba(246, 240, 225, 0.1);
+	color: #ffffff !important;
+	font-size: 15px !important;
+	font-weight: 600 !important;
+}
+
+.w3pie-game.w3pie-games-list .w3pie-games-list__links {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 10px 18px;
+	margin: auto 0 0 !important;
+	padding-top: 6px;
+}
+
+.w3pie-game.w3pie-games-list a.w3pie-games-list__play,
+.w3pie-game.w3pie-games-list a.w3pie-games-list__play:visited {
+	display: inline-block;
+	padding: 10px 16px;
+	border: 0 !important;
+	border-radius: 6px;
+	background: var(--w3pie-amber) !important;
+	color: var(--w3pie-navy) !important;
+	font-size: 16px !important;
+	font-weight: 800 !important;
+	text-decoration: none !important;
+	box-shadow: none !important;
+}
+
+.w3pie-game.w3pie-games-list a.w3pie-games-list__play:hover,
+.w3pie-game.w3pie-games-list a.w3pie-games-list__play:focus-visible {
+	background: #ffc933 !important;
+	color: var(--w3pie-navy) !important;
+}
+
+.w3pie-games-list__play::after {
+	content: " \2192";
+}
+
+.w3pie-game.w3pie-games-list a.w3pie-games-list__more,
+.w3pie-game.w3pie-games-list a.w3pie-games-list__more:visited {
+	color: #cfe3f5 !important;
+	font-size: 15px !important;
+	font-weight: 600 !important;
+	text-decoration: underline !important;
+	border: 0 !important;
+	box-shadow: none !important;
+}
+
+.w3pie-game.w3pie-games-list a.w3pie-games-list__more:hover {
+	color: #ffffff !important;
+}
+
+.w3pie-game.w3pie-games-list a:focus-visible {
+	outline: 3px solid var(--w3pie-amber) !important;
+	outline-offset: 2px;
+}
