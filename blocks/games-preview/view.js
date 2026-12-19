@@ -60,7 +60,11 @@
 		set( card, 'name', day.name );
 		var art = card.querySelector( '.w3pie-preview__art' );
 		art.innerHTML = '';
-		var rows = p ? p.results : [ null ];
+		// The whole board: played rows in colour, the tries left as outlines.
+		var rows = p ? p.results.slice() : [];
+		while ( rows.length < day.guesses ) {
+			rows.push( null );
+		}
 		rows.forEach( function ( result ) {
 			var row = document.createElement( 'span' );
 			row.className = 'w3pie-preview__row';
@@ -116,6 +120,12 @@
 		}
 		var pct = week.cells ? Math.min( 100, Math.round( ( 100 * filled ) / week.cells ) ) : 0;
 		var solved = !! ( state && state.solved );
+		var size = ( week.rows || 0 ) * ( week.cols || 0 );
+		var saved = state && state.letters && state.letters.length === size ? state.letters : null;
+		Array.prototype.forEach.call( card.querySelectorAll( '.w3pie-preview__sq[data-i]' ), function ( sq ) {
+			var l = saved ? String( saved[ Number( sq.getAttribute( 'data-i' ) ) ] || '' ) : '';
+			sq.textContent = l.toUpperCase().replace( /[^A-Z0-9]/g, '' ).slice( 0, 1 );
+		} );
 		var fill = card.querySelector( '.w3pie-preview__fill' );
 		if ( fill ) {
 			fill.style.width = ( solved ? 100 : pct ) + '%';

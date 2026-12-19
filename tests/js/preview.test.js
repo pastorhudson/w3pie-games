@@ -59,7 +59,8 @@ test( 'with nothing played, the cards invite you in and link to the games', () =
 	assert.strictEqual( text( cs, 'name' ), data.callsign.name );
 	assert.match( text( cs, 'status' ), /^6 tries to name/ );
 	assert.strictEqual( text( cs, 'cta' ), 'Play today\u2019s game' );
-	assert.strictEqual( cs.querySelectorAll( '.w3pie-preview__tile' ).length, data.callsign.length, 'one blank tile per character' );
+	assert.strictEqual( cs.querySelectorAll( '.w3pie-preview__tile' ).length, data.callsign.length * 6, 'a blank board, one tile per character for each try' );
+	assert.strictEqual( cs.querySelectorAll( '.w3pie-preview__tile[data-state]' ).length, 0 );
 	assert.match( text( cw, 'status' ), /20 clues from the General exam questions/ );
 	assert.strictEqual( text( cw, 'cta' ), 'Play this week\'s puzzle' );
 } );
@@ -70,8 +71,12 @@ test( 'a game under way shows coloured squares, never the letters', () => {
 	const { cs, text } = page( { storage: { [ 'callsign:' + DAY ]: { v: 1, length: a.length, guesses: [ wrong ] } } } );
 	assert.match( text( cs, 'status' ), /1 of 6 tries used/ );
 	assert.strictEqual( text( cs, 'cta' ), 'Keep playing' );
-	const tiles = cs.querySelectorAll( '.w3pie-preview__tile' );
-	assert.strictEqual( tiles.length, a.length );
+	assert.strictEqual( cs.querySelectorAll( '.w3pie-preview__row' ).length, 6, 'the whole board' );
+	const tiles = cs.querySelectorAll( '.w3pie-preview__tile[data-state]' );
+	assert.strictEqual( tiles.length, a.length, 'only the try you made is coloured' );
+	cs.querySelectorAll( '.w3pie-preview__tile' ).forEach( ( t ) => {
+		assert.strictEqual( t.textContent, '' );
+	} );
 	tiles.forEach( ( t ) => {
 		assert.ok( t.getAttribute( 'data-state' ) );
 		assert.strictEqual( t.textContent, '' );
@@ -92,18 +97,61 @@ test( 'a solved day and a lost day', () => {
 	assert.ok( ! lost.cs.textContent.includes( a ), 'no answer on the card' );
 } );
 
-test( 'crossword progress shows as a filled bar', () => {
-	const letters = Array( 400 ).fill( '' );
-	for ( let i = 0; i < Math.round( data.crossword.cells / 4 ); i++ ) {
-		letters[ i ] = 'A';
+test( 'the crossword card shows the puzzle\'s shape, empty until you play', () => {
+	const { cw } = page();
+	const { rows, cols, shape } = data.crossword;
+	const squares = cw.querySelectorAll( '.w3pie-preview__sq' );
+	assert.strictEqual( squares.length, rows * cols, 'one square per grid position' );
+	const letterSquares = cw.querySelectorAll( '.w3pie-preview__sq[data-i]' );
+	assert.strictEqual( letterSquares.length, data.crossword.cells, 'letter squares match the puzzle' );
+	assert.strictEqual( shape.replace( /0/g, '' ).length, data.crossword.cells );
+	Array.prototype.forEach.call( letterSquares, ( sq ) => {
+		assert.strictEqual( shape[ Number( sq.getAttribute( 'data-i' ) ) ], '1' );
+		assert.strictEqual( sq.textContent, '', 'no letters before you play' );
+	} );
+	assert.match( cw.querySelector( '.w3pie-preview__grid' ).getAttribute( 'style' ), new RegExp( '--w3pie-pv-cols:' + cols ) );
+} );
+
+test( 'crossword progress shows your own letters in the grid and a filled bar', () => {
+	const { rows, cols, shape } = data.crossword;
+	const letters = Array( rows * cols ).fill( '' );
+	const spots = [];
+	for ( let i = 0; i < shape.length; i++ ) {
+		if ( '1' === shape[ i ] ) {
+			spots.push( i );
+		}
 	}
+	const quarter = spots.slice( 0, Math.round( spots.length / 4 ) );
+	quarter.forEach( ( i ) => {
+		letters[ i ] = 'q';
+	} );
 	const part = page( { storage: { [ data.crossword.storageKey ]: { v: 1, letters, revealed: [], solved: false } } } );
 	assert.match( part.text( part.cw, 'status' ), /25% filled in/ );
 	assert.strictEqual( part.cw.querySelector( '.w3pie-preview__fill' ).style.width, '25%' );
 	assert.strictEqual( part.text( part.cw, 'cta' ), 'Keep solving' );
+	quarter.forEach( ( i ) => {
+		assert.strictEqual( part.cw.querySelector( '.w3pie-preview__sq[data-i="' + i + '"]' ).textContent, 'Q', 'your letter, in capitals' );
+	} );
+	const shown = Array.prototype.filter.call( part.cw.querySelectorAll( '.w3pie-preview__sq' ), ( sq ) => sq.textContent ).length;
+	assert.strictEqual( shown, quarter.length, 'only your letters, nothing else' );
 	const done = page( { storage: { [ data.crossword.storageKey ]: { v: 1, letters, revealed: [], solved: true } } } );
 	assert.match( done.text( done.cw, 'status' ), /You solved this week/ );
 	assert.strictEqual( done.cw.querySelector( '.w3pie-preview__fill' ).style.width, '100%' );
+	assert.ok( done.cw.classList.contains( 'is-won' ) );
+} );
+
+test( 'saved letters from a grid of another size are not drawn', () => {
+	const letters = Array( 7 ).fill( 'Z' );
+	const { cw } = page( { storage: { [ data.crossword.storageKey ]: { v: 1, letters, revealed: [], solved: false } } } );
+	const shown = Array.prototype.filter.call( cw.querySelectorAll( '.w3pie-preview__sq' ), ( sq ) => sq.textContent ).length;
+	assert.strictEqual( shown, 0 );
+} );
+
+test( 'the question mark stays with the member\'s name', () => {
+	const { cs } = page();
+	const who = cs.querySelector( '.w3pie-preview__who' );
+	assert.strictEqual( who.textContent.trim(), data.callsign.name + '?' );
+	assert.strictEqual( who.querySelector( '.w3pie-preview__name' ).textContent, data.callsign.name );
 } );
 
 test( 'a page a cache kept from an earlier day loads today\'s member', async () => {
@@ -119,7 +167,7 @@ test( 'a page a cache kept from an earlier day loads today\'s member', async () 
 	await new Promise( ( r ) => setTimeout( r, 20 ) );
 	assert.match( asked, /\/wp-json\/w3pie-games\/v1\/callsign\?date=\d{4}-\d{2}-\d{2}$/ );
 	assert.strictEqual( text( cs, 'name' ), data.callsign.name );
-	assert.strictEqual( cs.querySelectorAll( '.w3pie-preview__tile' ).length, data.callsign.length );
+	assert.strictEqual( cs.querySelectorAll( '.w3pie-preview__tile' ).length, data.callsign.length * 6 );
 } );
 
 test( 'theme link styles don\'t change the cards', () => {
