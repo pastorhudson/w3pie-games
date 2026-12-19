@@ -229,6 +229,11 @@ browser, like the crossword.
 Add the **W3PIE Call Sign of the Day** block, or the shortcode
 `[w3pie_callsign]`. With no members it shows "isn't ready yet".
 
+**W3PIE Games > Callsign Wordle**, right under Crosswords in the admin menu,
+opens the published page that has the block or shortcode. If more than one
+does, a page wins over a post, then the one changed most recently. Before any
+published page has the game, it shows how to add it.
+
 ### The members list
 
 Under **W3PIE Games > Settings > Daily call sign game**:
