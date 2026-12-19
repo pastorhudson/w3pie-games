@@ -37,6 +37,7 @@ require_once W3PIE_GAMES_DIR . 'includes/callsign/class-roster.php';
 require_once W3PIE_GAMES_DIR . 'includes/callsign/class-daily.php';
 require_once W3PIE_GAMES_DIR . 'includes/callsign/class-callsign.php';
 require_once W3PIE_GAMES_DIR . 'includes/class-games-preview.php';
+require_once W3PIE_GAMES_DIR . 'includes/class-games-list.php';
 
 register_activation_hook( __FILE__, array( 'W3PIE\\Games\\Plugin', 'activate' ) );
 register_deactivation_hook( __FILE__, array( 'W3PIE\\Games\\Plugin', 'deactivate' ) );

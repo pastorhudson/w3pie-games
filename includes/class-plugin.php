@@ -41,6 +41,9 @@ final class Plugin {
 	/** @var Games_Preview */
 	private $games_preview;
 
+	/** @var Games_List */
+	private $games_list;
+
 	/**
 	 * Shared instance.
 	 *
@@ -63,12 +66,14 @@ final class Plugin {
 		$this->crossword = new Crossword( $this->bank, $this->settings );
 		$this->callsign  = new Callsign( $this->settings );
 		$this->games_preview = new Games_Preview( $this->crossword, $this->callsign );
+		$this->games_list    = new Games_List( $this->games_preview, $this->crossword, $this->callsign );
 
 		add_action( 'init', array( $this, 'register_shared_assets' ), 5 );
 		$this->settings->hooks();
 		$this->crossword->hooks();
 		$this->callsign->hooks();
 		$this->games_preview->hooks();
+		$this->games_list->hooks();
 		( new Updater( W3PIE_GAMES_FILE, W3PIE_GAMES_VERSION ) )->hooks();
 		( new Share_Image() )->hooks();
 	}
