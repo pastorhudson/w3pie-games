@@ -134,7 +134,7 @@ test( 'six wrong tries lose and give the answer', () => {
 	}
 	assert.strictEqual( game.done, true );
 	assert.strictEqual( game.won, false );
-	assert.match( el.querySelector( '.w3pie-callsign__status' ).textContent, new RegExp( game.answer ) );
+	assert.match( el.querySelector( '.w3pie-callsign__answer' ).textContent, new RegExp( game.answer ) );
 	assert.strictEqual( JSON.parse( w.localStorage.getItem( 'w3pie-games:callsign:stats' ) ).streak, 0 );
 } );
 
@@ -348,4 +348,30 @@ test( 'practice keeps going after everyone has had a turn', async () => {
 	}
 	assert.match( el.querySelector( '.w3pie-callsign__tally' ).textContent, /7 skipped/ );
 	assert.ok( practiceData.members.map( ( m ) => m.name ).includes( game.data.name ) );
+} );
+
+test( 'result and skip messages are large, with the call sign picked out', async () => {
+	const theme = '<style>html { font-size: 62.5%; } .entry-content p { font-size: 1.4rem; margin: 0 0 30px; }</style><style>' + css + '</style>';
+	const { w, el, game } = practicePage();
+	w.document.head.insertAdjacentHTML( 'beforeend', theme );
+	w.document.body.classList.add( 'entry-content' );
+	el.parentNode.classList.add( 'entry-content' );
+	for ( let i = 0; i < 6; i++ ) {
+		type( w, wrongGuess( game.answer ) );
+		game.press( 'Enter' );
+	}
+	const answer = el.querySelector( '.w3pie-callsign__answer' );
+	assert.match( answer.textContent, new RegExp( 'Out of tries\\. ' + futureData.name + ' is ' + game.answer ) );
+	assert.strictEqual( answer.querySelector( '.w3pie-callsign__call' ).textContent, game.answer );
+	assert.ok( parseFloat( w.getComputedStyle( answer ).fontSize ) >= 22, 'answer line at least 22px' );
+	assert.strictEqual( el.querySelector( '.w3pie-callsign__status' ).textContent, '', 'no second line saying the same thing' );
+
+	el.querySelector( '[data-action="practice"]' ).click();
+	await tick();
+	const skippedCall = game.answer;
+	el.querySelector( '[data-action="skip"]' ).click();
+	const status = el.querySelector( '.w3pie-callsign__status' );
+	assert.ok( status.classList.contains( 'is-result' ) );
+	assert.strictEqual( status.querySelector( '.w3pie-callsign__call' ).textContent, skippedCall );
+	assert.ok( parseFloat( w.getComputedStyle( status ).fontSize ) >= 22, 'skip line at least 22px' );
 } );
