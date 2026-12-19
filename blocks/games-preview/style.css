@@ -1,0 +1,163 @@
+/*
+ * W3PIE Games Preview: cards for the home page or a sidebar.
+ *
+ * Sizes are in px (the w3pie.org theme sets a 10px root font size), and link
+ * and text styles carry !important with a doubled class so theme link and
+ * paragraph styles can't change the cards. Two cards side by side when there
+ * is room, one above the other in a sidebar.
+ */
+.w3pie-preview {
+	--w3pie-cs-right: #2e7d32;
+	--w3pie-cs-place: #b8860b;
+	--w3pie-cs-none: #6b7280;
+	--w3pie-navy: #0a2442;
+	--w3pie-navy-top: #164a84;
+	--w3pie-amber: #f5b301;
+	container-type: inline-size;
+	margin: 16px 0;
+	font-size: 16px;
+	line-height: 1.35;
+}
+
+.w3pie-game.w3pie-preview .w3pie-preview__heading {
+	margin: 0 0 10px !important;
+	font-size: 20px !important;
+	font-weight: 700 !important;
+}
+
+.w3pie-preview__cards {
+	display: grid;
+	grid-template-columns: 1fr;
+	gap: 12px;
+}
+
+@container (min-width: 540px) {
+	.w3pie-preview__cards {
+		grid-template-columns: 1fr 1fr;
+	}
+}
+
+.w3pie-game.w3pie-preview a.w3pie-preview__card {
+	display: flex !important;
+	flex-direction: column;
+	gap: 8px;
+	box-sizing: border-box;
+	padding: 16px 16px 14px !important;
+	border: 0 !important;
+	border-radius: 10px !important;
+	background: linear-gradient(135deg, var(--w3pie-navy-top), var(--w3pie-navy)) !important;
+	box-shadow: 0 2px 6px rgba(0, 0, 0, 0.18) !important;
+	color: #f6f0e1 !important;
+	text-decoration: none !important;
+	text-align: left;
+	transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.w3pie-game.w3pie-preview a.w3pie-preview__card:hover,
+.w3pie-game.w3pie-preview a.w3pie-preview__card:focus-visible {
+	transform: translateY(-2px);
+	box-shadow: 0 6px 14px rgba(0, 0, 0, 0.25) !important;
+	color: #f6f0e1 !important;
+}
+
+.w3pie-game.w3pie-preview a.w3pie-preview__card:focus-visible {
+	outline: 3px solid var(--w3pie-amber) !important;
+	outline-offset: 2px;
+}
+
+.w3pie-game.w3pie-preview .w3pie-preview__kicker {
+	color: var(--w3pie-amber) !important;
+	font-size: 13px !important;
+	font-weight: 800 !important;
+	letter-spacing: 0.12em;
+	text-transform: uppercase !important;
+}
+
+.w3pie-game.w3pie-preview .w3pie-preview__title {
+	font-size: 19px !important;
+	font-weight: 600 !important;
+	line-height: 1.25 !important;
+}
+
+.w3pie-game.w3pie-preview .w3pie-preview__name {
+	display: block;
+	color: #ffffff !important;
+	font-size: 24px !important;
+	font-weight: 800 !important;
+}
+
+.w3pie-preview__title .w3pie-badge {
+	margin-right: 6px;
+	vertical-align: 2px;
+	font-size: 13px;
+}
+
+.w3pie-preview__art {
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+	margin: 2px 0;
+}
+
+.w3pie-preview__row {
+	display: flex;
+	gap: 4px;
+}
+
+.w3pie-preview__tile {
+	width: 22px;
+	height: 22px;
+	box-sizing: border-box;
+	border: 2px solid rgba(246, 240, 225, 0.55);
+	border-radius: 3px;
+}
+
+.w3pie-preview__tile[data-state] { border-color: transparent; }
+.w3pie-preview__tile[data-state="right"] { background: var(--w3pie-cs-right); }
+.w3pie-preview__tile[data-state="place"] { background: var(--w3pie-cs-place); }
+.w3pie-preview__tile[data-state="none"] { background: var(--w3pie-cs-none); }
+
+.w3pie-preview__bar {
+	display: block;
+	height: 10px;
+	border-radius: 5px;
+	background: rgba(246, 240, 225, 0.2);
+	overflow: hidden;
+}
+
+.w3pie-preview__fill {
+	display: block;
+	width: 0;
+	height: 100%;
+	border-radius: 5px;
+	background: var(--w3pie-amber);
+	transition: width 0.3s ease;
+}
+
+.w3pie-preview__card.is-won .w3pie-preview__fill { background: #4caf50; }
+
+.w3pie-game.w3pie-preview .w3pie-preview__status {
+	color: #cfe3f5 !important;
+	font-size: 15px !important;
+	line-height: 1.35 !important;
+}
+
+.w3pie-game.w3pie-preview .w3pie-preview__cta {
+	align-self: flex-start;
+	margin-top: auto;
+	padding: 8px 14px;
+	border-radius: 6px;
+	background: var(--w3pie-amber);
+	color: var(--w3pie-navy) !important;
+	font-size: 15px !important;
+	font-weight: 800 !important;
+}
+
+.w3pie-preview__cta::after {
+	content: " \2192";
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.w3pie-game.w3pie-preview a.w3pie-preview__card,
+	.w3pie-preview__fill { transition: none; }
+}
