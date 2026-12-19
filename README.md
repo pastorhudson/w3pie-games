@@ -1,6 +1,16 @@
+<p align="center">
+  <img src="assets/icon/icon-256x256.png" width="128" height="128" alt="W3PIE Games icon: a crossword reading W3 / PIE with an antenna sending out radio waves">
+</p>
+
 # W3PIE Games
 
 Ham radio games for the W3PIE club site (w3pie.org), as one WordPress plugin.
+
+| Weekly Ham Exam Crossword | Call Sign of the Day |
+|---|---|
+| ![Weekly Ham Exam Crossword share picture](assets/share/crossword.png) | ![Call Sign of the Day share picture](assets/share/callsign.png) |
+
+See [Screenshots](#screenshots) for the games on w3pie.org.
 
 The first game is a **weekly ham exam crossword**: about 20 clues taken from the
 FCC amateur exam question pools. Each week moves to the next level (Technician,
@@ -20,6 +30,14 @@ The plugin is built so more games can be added later. Every game shares:
 - the **W3PIE Games** admin menu and settings page.
 
 There is no build step. The PHP, JavaScript and CSS run as they are.
+
+## Screenshots
+
+The games on w3pie.org, with the ColorMag theme.
+
+| Call Sign of the Day | Weekly crossword | Printed crossword (PDF) |
+|---|---|---|
+| <img src="docs/screenshots/callsign-game.png" width="260" alt="A finished Call Sign of the Day game: six tries, the answer, stats, and the Copy my result and Practice buttons"> | <img src="docs/screenshots/crossword-web.png" width="260" alt="The General Exam Crossword for the week of December 14, 2026, with two words filled in and the clue list"> | <img src="docs/screenshots/crossword-print.png" width="260" alt="The printed edition: The W3PIE Crossword masthead, clues with question IDs, and the grid"> |
 
 ## Requirements
 
@@ -74,10 +92,16 @@ A GitHub Actions workflow (`.github/workflows/release.yml`) builds the zip:
   to get the plugin zip. Nothing is published for a pull request.
 
 The zip holds one `w3pie-games/` folder and leaves out the development files
-(`tests/`, `tools/`, `.github/`, `docker-compose.yml`, `uploads.ini`). To build
+(`tests/`, `tools/`, `docs/`, `.github/`, `docker-compose.yml`, `uploads.ini`). To build
 one by hand: `tools/build-release-zip.sh 2026.12.18 dist`.
 
 ### Icon
+
+<p>
+  <img src="assets/icon/icon-128x128.png" width="96" height="96" alt="W3PIE Games icon in color">
+  &nbsp;
+  <img src="assets/icon/menu-icon.svg" width="40" height="40" alt="One-color admin menu icon">
+</p>
 
 The plugin's icon is in `assets/icon/`: a crossword that reads W3 / PIE with an
 antenna sending out radio waves. `menu-icon.svg` is the one-color version
@@ -331,6 +355,11 @@ public, and anyone who reads the code can find it.
 When someone posts a link to a crossword or the call sign game on Facebook,
 Discord, Slack, X or in a text message, the link shows a 1200x630 picture made
 from the W3PIE Games art, with the game's name:
+
+<p>
+  <img src="assets/share/crossword.png" width="400" alt="Crossword share picture">
+  <img src="assets/share/callsign.png" width="400" alt="Call Sign of the Day share picture">
+</p>
 
 - `assets/share/crossword.png` on crossword puzzles, the crossword archive,
   and any page with the crossword or archive block or shortcode;

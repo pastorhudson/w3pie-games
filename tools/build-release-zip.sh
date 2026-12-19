@@ -28,6 +28,7 @@ mkdir -p "$stage/w3pie-games"
 		--exclude='./.github' \
 		--exclude='./tests' \
 		--exclude='./tools' \
+		--exclude='./docs' \
 		--exclude='./node_modules' \
 		--exclude='./vendor' \
 		--exclude='./dist' \
