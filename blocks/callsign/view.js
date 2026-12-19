@@ -251,6 +251,7 @@
 		this.daily = JSON.parse( root.getAttribute( 'data-w3pie-callsign' ) );
 		this.load( this.daily );
 		this.checkDay();
+		this.watchSize();
 	}
 
 	Game.prototype.load = function ( data ) {
@@ -270,6 +271,7 @@
 		this.resultEl.hidden = true;
 		this.status( '' );
 		this.restore();
+		this.fit();
 	};
 
 	Game.prototype.buildBoard = function () {
@@ -507,6 +509,7 @@
 			? 'Played ' + played + ', won ' + Math.round( ( 100 * ( stats.won || 0 ) ) / played ) + '%, streak ' + currentStreak( stats, this.data.date ) + ', best streak ' + ( stats.best || 0 ) + '.'
 			: '';
 		this.resultEl.hidden = false;
+		this.fit();
 		this.tick();
 	};
 
@@ -610,6 +613,138 @@
 			.catch( function () {
 				self.loading = false;
 			} );
+	};
+
+	/* ------------------------------------------------------------------ */
+	/* Fit the whole game, keyboard included, on the screen                 */
+	/* ------------------------------------------------------------------ */
+
+	var GAP = 6; // Between tiles, as in the CSS.
+	var KEY_GAP = 8; // Between keyboard rows, as in the CSS.
+	var MAX_TILE = 80;
+	var MIN_TILE = 26;
+
+	/** Key height that goes with a tile size. */
+	function keyFor( tile ) {
+		return Math.max( 34, Math.min( 58, Math.round( tile * 0.9 ) ) );
+	}
+
+	/** Height of the screen that the page can use. */
+	function viewHeight() {
+		var vv = window.visualViewport;
+		return ( vv && vv.height ) || window.innerHeight || 0;
+	}
+
+	/**
+	 * How far down a fixed or sticky bar (like the theme's menu bar once the
+	 * page is scrolled) covers the top of the screen.
+	 */
+	function topCover() {
+		if ( typeof document.elementFromPoint !== 'function' ) {
+			return 0;
+		}
+		var cover = 0;
+		[ 0.1, 0.5, 0.9 ].forEach( function ( x ) {
+			var el = document.elementFromPoint( window.innerWidth * x, 2 );
+			while ( el && el !== document.body && el !== document.documentElement ) {
+				var pos = window.getComputedStyle( el ).position;
+				if ( pos === 'fixed' || pos === 'sticky' ) {
+					var r = el.getBoundingClientRect();
+					if ( r.top <= 2 && r.bottom < viewHeight() / 3 ) {
+						cover = Math.max( cover, r.bottom );
+					}
+					break;
+				}
+				el = el.parentElement;
+			}
+		} );
+		return cover;
+	}
+
+	/**
+	 * Pick the tile and key sizes that make the whole game fit between the
+	 * top bar (if any) and the bottom of the screen, as big as the column's
+	 * width allows. Everything else in the game keeps its size.
+	 */
+	Game.prototype.fit = function () {
+		var root = this.root;
+		var width = root.clientWidth;
+		var view = viewHeight();
+		var tileEl = this.rows && this.rows[ 0 ] && this.rows[ 0 ].tiles[ 0 ];
+		if ( ! width || ! view || ! tileEl ) {
+			return; // Not laid out (hidden, or a test without layout).
+		}
+		var len = this.data.length;
+		var rows = this.data.guesses;
+		var avail = view - ( this.cover || 0 ) - 12;
+		var tile = tileEl.getBoundingClientRect().height;
+		var kbHeight = this.keyboardEl.getBoundingClientRect().height;
+		var keyRows = kbHeight > 0 ? this.keyboardEl.children.length : 0;
+		var keyEl = this.keyboardEl.querySelector( 'button' );
+		var key = keyRows && keyEl ? keyEl.getBoundingClientRect().height : 0;
+		var boardHeight = rows * tile + ( rows - 1 ) * GAP;
+		var keysHeight = keyRows ? keyRows * key + ( keyRows - 1 ) * KEY_GAP : 0;
+		var other = root.getBoundingClientRect().height - boardHeight - keysHeight;
+
+		var widest = Math.floor( ( width - ( len - 1 ) * GAP ) / len );
+		var t = Math.max( MIN_TILE, Math.min( MAX_TILE, widest ) );
+		for ( ; t > MIN_TILE; t-- ) {
+			var k = keyFor( t );
+			var need = other + rows * t + ( rows - 1 ) * GAP + ( keyRows ? keyRows * k + ( keyRows - 1 ) * KEY_GAP : 0 );
+			if ( need <= avail ) {
+				break;
+			}
+		}
+		root.style.setProperty( '--w3pie-tile-fit', t + 'px' );
+		root.style.setProperty( '--w3pie-key-h', keyFor( t ) + 'px' );
+	};
+
+	/**
+	 * Fit now, and again when the screen changes size or turns. On first
+	 * load, if the game runs off the screen, scroll so all of it shows,
+	 * just under the theme's top bar.
+	 */
+	Game.prototype.watchSize = function () {
+		var self = this;
+		var pending = null;
+		function refit() {
+			window.clearTimeout( pending );
+			pending = window.setTimeout( function () {
+				self.fit();
+			}, 100 );
+		}
+		window.addEventListener( 'resize', refit );
+		window.addEventListener( 'orientationchange', refit );
+		if ( window.visualViewport ) {
+			window.visualViewport.addEventListener( 'resize', refit );
+		}
+		function settle() {
+			self.fit();
+			self.scrollIntoPlace();
+		}
+		if ( document.readyState === 'complete' ) {
+			window.setTimeout( settle, 0 );
+		} else {
+			window.addEventListener( 'load', settle );
+		}
+	};
+
+	Game.prototype.scrollIntoPlace = function () {
+		if ( ! this.root.getBoundingClientRect || typeof window.scrollBy !== 'function' ) {
+			return;
+		}
+		var r = this.root.getBoundingClientRect();
+		if ( ! r.height || ( r.top >= 0 && r.bottom <= viewHeight() ) ) {
+			return; // Already all on screen.
+		}
+		// Bring the game's top to the top of the screen, then see whether a
+		// sticky menu bar now covers it, and make room for that bar.
+		window.scrollBy( 0, r.top - 4 );
+		this.cover = topCover();
+		if ( this.cover ) {
+			this.fit();
+			window.scrollBy( 0, this.root.getBoundingClientRect().top - this.cover - 4 );
+		}
 	};
 
 	/* ------------------------------------------------------------------ */
