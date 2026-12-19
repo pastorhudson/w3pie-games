@@ -233,6 +233,18 @@ coloured squares, no answer, and a last line with the game page's address
 ("Play at https://...") so friends can play too. Tries and stats are saved in the player's own
 browser, like the crossword.
 
+### Fits the screen
+
+The whole game, from the question to the bottom row of the keyboard, is sized
+to fit on the screen, on a phone or a desktop. The script measures the space
+between the theme's menu bar (when it sticks to the top) and the bottom of the
+window, then picks the largest tiles and keys that fit there and that the
+column's width allows (tiles up to 80px, keys up to 58px). It does this again
+when the window changes size or the phone turns. When the page opens and the
+game runs off the bottom of the screen, the page scrolls so the game sits just
+under the menu bar. Once the day's game is over, the keyboard hides so the
+result has room; it comes back for practice.
+
 ### Practice
 
 Once today's game is over, won or lost, a **Practice** button shows under the
