@@ -258,4 +258,36 @@ return array(
 		T::same( 50, $s['callsign_roster_page'] );
 		T::same( true, $s['callsign_roster_sync'], 'settings kept' );
 	},
+
+	'Callsign Wordle sits right under Crosswords' => function () {
+		$GLOBALS['w3pie_test']['submenus'] = array();
+		$GLOBALS['w3pie_test']['actions']  = array();
+		$game                              = w3pie_test_callsign_settings( array() );
+		$game->menu();
+		$item = $GLOBALS['w3pie_test']['submenus'][0];
+		T::same( 'edit.php?post_type=w3pie_crossword', $item['parent'], 'under W3PIE Games' );
+		T::same( 'Callsign Wordle', $item['menu_title'] );
+		T::same( 1, $item['position'], 'first after Crosswords' );
+		T::same( 'edit_posts', $item['cap'] );
+		T::same( 'load-w3pie-games_page_w3pie-callsign-live', $GLOBALS['w3pie_test']['actions'][0][0], 'redirect runs when the item is opened' );
+	},
+
+	'the menu item finds the published page with the game' => function () {
+		global $wpdb;
+		$game = w3pie_test_callsign_settings( array() );
+		$wpdb = new W3PIE_Test_DB();
+		T::same( 0, $game->find_game_page_id(), 'no page yet' );
+		T::same( '', $game->live_url() );
+		list( $sql, $args ) = $wpdb->queries[0];
+		T::ok( false !== strpos( $sql, "post_status = 'publish'" ), 'published only' );
+		T::same( array( 'post', 'page' ), array_slice( $args, 0, 2 ), 'public types, not crosswords or media' );
+		T::same( '%<!-- wp:w3pie/callsign%', $args[2], 'the block' );
+		T::same( '%[w3pie\\_callsign%', $args[3], 'the shortcode' );
+
+		$wpdb->rows = array( array( 'ID' => '12', 'post_type' => 'post' ), array( 'ID' => '40', 'post_type' => 'page' ), array( 'ID' => '41', 'post_type' => 'page' ) );
+		T::same( 40, $game->find_game_page_id(), 'a page wins over a post, newest first' );
+		T::same( 'https://example.test/?p=40', $game->live_url() );
+		T::same( 12, Callsign::pick_page( array( array( 'ID' => '12', 'post_type' => 'post' ) ) ), 'a post when no page has it' );
+		$wpdb = null;
+	},
 );

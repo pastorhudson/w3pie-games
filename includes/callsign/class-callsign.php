@@ -22,6 +22,9 @@ class Callsign {
 	const IMPORT_ACTION  = 'w3pie_callsign_import';
 	const ROSTER_ACTION  = 'w3pie_callsign_roster';
 
+	/** Admin menu item that opens the live game. */
+	const MENU_SLUG = 'w3pie-callsign-live';
+
 	/** Largest CSV file taken, in bytes. */
 	const MAX_IMPORT_BYTES = 524288;
 
@@ -48,6 +51,109 @@ class Callsign {
 		add_action( 'save_post_page', array( $this, 'roster_saved' ), 20, 2 );
 		add_action( 'w3pie_games_settings_after', array( $this, 'settings_tools' ), 20 );
 		add_action( 'admin_notices', array( $this, 'import_notice' ) );
+		add_action( 'admin_menu', array( $this, 'menu' ) );
+	}
+
+	/* ------------------------------------------------------------------ */
+	/* "Callsign Wordle" menu item                                         */
+	/* ------------------------------------------------------------------ */
+
+	/**
+	 * "Callsign Wordle" under W3PIE Games, right after Crosswords. It opens
+	 * the published page that has the game on it.
+	 */
+	public function menu() {
+		$hook = add_submenu_page(
+			Plugin::MENU_SLUG,
+			__( 'Callsign Wordle', 'w3pie-games' ),
+			__( 'Callsign Wordle', 'w3pie-games' ),
+			'edit_posts',
+			self::MENU_SLUG,
+			array( $this, 'render_live_help' ),
+			1
+		);
+		if ( $hook ) {
+			add_action( 'load-' . $hook, array( $this, 'go_to_live_game' ) );
+		}
+	}
+
+	/**
+	 * Clicking the menu item: go to the live game page when there is one.
+	 */
+	public function go_to_live_game() {
+		$url = $this->live_url();
+		if ( '' !== $url ) {
+			wp_safe_redirect( $url );
+			exit;
+		}
+	}
+
+	/**
+	 * Address of the live game, or '' when no published page has it.
+	 *
+	 * @return string
+	 */
+	public function live_url() {
+		$id = $this->find_game_page_id();
+		return $id ? (string) get_permalink( $id ) : '';
+	}
+
+	/**
+	 * The published page (or post) that has the game: the block or the
+	 * [w3pie_callsign] shortcode in its content. When more than one has it,
+	 * a page wins over a post, then the one changed most recently.
+	 *
+	 * @return int Post id, or 0.
+	 */
+	public function find_game_page_id() {
+		global $wpdb;
+		$types = array_values( array_diff( get_post_types( array( 'public' => true ) ), array( 'attachment', 'w3pie_crossword' ) ) );
+		if ( ! $types || ! $wpdb ) {
+			return 0;
+		}
+		$in   = implode( ', ', array_fill( 0, count( $types ), '%s' ) );
+		$args = array_merge(
+			$types,
+			array(
+				'%' . $wpdb->esc_like( '<!-- wp:w3pie/callsign' ) . '%',
+				'%' . $wpdb->esc_like( '[w3pie_callsign' ) . '%',
+			)
+		);
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- placeholders built above.
+		$rows = $wpdb->get_results( $wpdb->prepare( "SELECT ID, post_type FROM {$wpdb->posts} WHERE post_status = 'publish' AND post_type IN ($in) AND (post_content LIKE %s OR post_content LIKE %s) ORDER BY post_modified_gmt DESC LIMIT 20", $args ), ARRAY_A );
+		return self::pick_page( is_array( $rows ) ? $rows : array() );
+	}
+
+	/**
+	 * First page in a list of matches, or else the first match.
+	 *
+	 * @param array $rows Rows with ID and post_type, newest first.
+	 * @return int
+	 */
+	public static function pick_page( array $rows ) {
+		foreach ( $rows as $row ) {
+			if ( isset( $row['post_type'] ) && 'page' === $row['post_type'] ) {
+				return (int) $row['ID'];
+			}
+		}
+		return $rows ? (int) $rows[0]['ID'] : 0;
+	}
+
+	/**
+	 * Shown instead when no published page has the game yet.
+	 */
+	public function render_live_help() {
+		?>
+		<div class="wrap">
+			<h1><?php esc_html_e( 'Callsign Wordle', 'w3pie-games' ); ?></h1>
+			<p><?php esc_html_e( 'No published page has the game on it yet. Once one does, this menu item opens that page.', 'w3pie-games' ); ?></p>
+			<p><?php esc_html_e( 'To add it, edit a page and add the "W3PIE Call Sign of the Day" block, or type the shortcode [w3pie_callsign], then publish the page.', 'w3pie-games' ); ?></p>
+			<p>
+				<a class="button button-primary" href="<?php echo esc_url( admin_url( 'post-new.php?post_type=page' ) ); ?>"><?php esc_html_e( 'Add a page', 'w3pie-games' ); ?></a>
+				<a class="button" href="<?php echo esc_url( admin_url( Plugin::MENU_SLUG . '&page=' . Settings::PAGE_SLUG . '#w3pie-callsign' ) ); ?>"><?php esc_html_e( 'Game settings', 'w3pie-games' ); ?></a>
+			</p>
+		</div>
+		<?php
 	}
 
 	/**

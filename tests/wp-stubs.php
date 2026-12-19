@@ -158,3 +158,22 @@ function get_post( $id ) {
 }
 function wp_is_post_revision( $id ) { return false; }
 function wp_is_post_autosave( $id ) { return false; }
+if ( ! defined( 'ARRAY_A' ) ) {
+	define( 'ARRAY_A', 'ARRAY_A' );
+}
+function add_action( $hook, $cb, $priority = 10, $args = 1 ) { $GLOBALS['w3pie_test']['actions'][] = array( $hook, $cb ); return true; }
+function add_submenu_page( $parent, $page_title, $menu_title, $cap, $slug, $cb = '', $position = null ) {
+	$GLOBALS['w3pie_test']['submenus'][] = compact( 'parent', 'page_title', 'menu_title', 'cap', 'slug', 'position' );
+	return 'w3pie-games_page_' . $slug;
+}
+function get_post_types( $args = array() ) { return array( 'post' => 'post', 'page' => 'page', 'attachment' => 'attachment', 'w3pie_crossword' => 'w3pie_crossword' ); }
+function get_permalink( $id ) { return 'https://example.test/?p=' . (int) $id; }
+/** Stand-in for $wpdb: records the query and returns queued rows. */
+class W3PIE_Test_DB {
+	public $posts = 'wp_posts';
+	public $queries = array();
+	public $rows = array();
+	public function esc_like( $s ) { return addcslashes( $s, '_%\\' ); }
+	public function prepare( $sql, $args ) { $this->queries[] = array( $sql, $args ); return $sql; }
+	public function get_results( $sql, $output ) { return $this->rows; }
+}
