@@ -229,3 +229,14 @@ test( 'theme button styles do not change the keys', () => {
 	assert.strictEqual( s.marginTop, '0px' );
 	assert.strictEqual( s.textTransform, 'none' );
 } );
+
+test( 'sizes don\'t depend on the theme\'s root font size', () => {
+	// ColorMag sets the root font size to 10px, which made rem sizes tiny.
+	const noComments = css.replace( /\/\*[\s\S]*?\*\//g, '' );
+	assert.ok( ! /\d\s*rem\b/.test( noComments ), 'no rem units in the call sign styles' );
+	assert.match( noComments, /max-width:\s*600px/, 'the game can grow to fill the content column' );
+} );
+
+test( 'the board knows its rows and columns before the script runs', () => {
+	assert.match( pages.future, new RegExp( 'style="--w3pie-len:' + futureData.length + ';--w3pie-rows:6"' ) );
+} );

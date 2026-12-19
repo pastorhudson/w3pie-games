@@ -297,7 +297,7 @@ class Callsign {
 
 		ob_start();
 		?>
-		<div class="w3pie-game w3pie-callsign" data-w3pie-callsign="<?php echo esc_attr( wp_json_encode( $data ) ); ?>">
+		<div class="w3pie-game w3pie-callsign" style="--w3pie-len:<?php echo (int) $data['length']; ?>;--w3pie-rows:<?php echo (int) $data['guesses']; ?>" data-w3pie-callsign="<?php echo esc_attr( wp_json_encode( $data ) ); ?>">
 			<div class="w3pie-callsign__header">
 				<span class="w3pie-badge"><?php esc_html_e( 'Call sign of the day', 'w3pie-games' ); ?></span>
 				<span class="w3pie-callsign__date"><?php echo esc_html( wp_date( get_option( 'date_format', 'F j, Y' ), strtotime( $data['date'] . ' 12:00:00' ) ) ); ?></span>
