@@ -892,7 +892,7 @@
 	};
 
 	Game.prototype.share = function () {
-		var text = shareText( this.data, this.guesses, this.won, pageUrl() );
+		var text = shareText( this.data, this.guesses, this.won );
 		var self = this;
 		var done = function () {
 			self.status( 'Result copied. Paste it anywhere.' );
