@@ -17,6 +17,8 @@ $GLOBALS['w3pie_test']['options'][ Settings::OPTION ] = array(
 		array( 'name' => 'Test Member Three', 'call' => 'N3QQ' ),
 	),
 	'callsign_guesses' => 6,
+	// "link" anywhere after the date turns on the game's link in copied results.
+	'callsign_share_link' => in_array( 'link', $argv, true ),
 );
 $date = isset( $argv[1] ) && preg_match( '/^\d{4}-\d{2}-\d{2}$/', $argv[1] ) ? $argv[1] : '2026-12-18';
 $now  = new DateTimeImmutable( $date . ' 12:00:00', wp_timezone() );

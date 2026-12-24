@@ -95,6 +95,17 @@ return array(
 		T::same( 4, $s['callsign_guesses'], 'fewest tries' );
 	},
 
+	'copied result link setting' => function () {
+		$s = Settings::sanitize_values( array() );
+		T::same( false, $s['callsign_share_link'], 'off by default' );
+		$s = Settings::sanitize_values( array( 'callsign_share_link' => '1' ) );
+		T::same( true, $s['callsign_share_link'], 'ticked' );
+		$game = w3pie_test_callsign_settings( array( 'callsign_members' => w3pie_test_members( 3 ) ) );
+		T::same( false, $game->client_data( '2026-12-18' )['shareLink'], 'browser told it is off' );
+		$game = w3pie_test_callsign_settings( array( 'callsign_members' => w3pie_test_members( 3 ), 'callsign_share_link' => true ) );
+		T::same( true, $game->client_data( '2026-12-18' )['shareLink'], 'browser told it is on' );
+	},
+
 	'day numbers' => function () {
 		T::same( 0, Daily::day_number( '2026-01-01' ) );
 		T::same( 351, Daily::day_number( '2026-12-18' ) );
