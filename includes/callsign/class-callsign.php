@@ -317,6 +317,7 @@ class Callsign {
 			'rest'       => rest_url( self::REST_NAMESPACE . self::REST_ROUTE ),
 			'practice'   => count( $this->settings->get( 'callsign_members' ) ) - 1,
 			'storageKey' => 'callsign:' . $date,
+			'shareLink'  => (bool) $this->settings->get( 'callsign_share_link' ),
 		);
 	}
 

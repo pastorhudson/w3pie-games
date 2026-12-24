@@ -22,7 +22,7 @@ function php( ...args ) {
 }
 // A day far ahead, so the page never looks out of date while tests run.
 const FUTURE = '2099-06-15';
-const pages = { future: php( FUTURE ), old: php( '2018-01-01' ) };
+const pages = { future: php( FUTURE ), old: php( '2018-01-01' ), link: php( FUTURE, 'html', 'link' ) };
 const futureData = JSON.parse( php( FUTURE, 'json' ) );
 const practiceData = JSON.parse( php( FUTURE, 'practice' ) );
 const storeJs = fs.readFileSync( path.join( root, 'assets/js/w3pie-games-store.js' ), 'utf8' );
@@ -203,17 +203,33 @@ test( 'share text has the grid and no answer', () => {
 	assert.strictEqual( text.split( '\n' ).length, 4, 'title, name and score, two grid rows' );
 } );
 
-test( 'copied result ends with a link to the game page', async () => {
-	const { w, el, game, api } = page();
+async function copyResult( opts ) {
+	const { w, el, game, api } = page( opts );
 	w.history.replaceState( null, '', '/index.php/w3pie-call-sign-wordle/?ref=x#top' );
-	assert.strictEqual( api.pageUrl(), 'https://w3pie.test/index.php/w3pie-call-sign-wordle/' );
 	let copied = '';
 	Object.defineProperty( w.navigator, 'clipboard', { value: { writeText: ( t ) => { copied = t; return Promise.resolve(); } } } );
 	type( w, game.answer );
 	game.press( 'Enter' );
 	el.querySelector( '[data-action="share"]' ).click();
 	await new Promise( ( r ) => setTimeout( r, 10 ) );
+	return { copied, game, api };
+}
+
+test( 'copied result has no link while the setting is off', async () => {
+	const { copied, game } = await copyResult();
+	assert.strictEqual( game.daily.shareLink, false, 'off by default' );
 	const lines = copied.split( '\n' );
+	assert.strictEqual( lines.length, 3, 'title, name and score, one grid row' );
+	assert.strictEqual( lines[ 1 ], futureData.name + ' 1/6' );
+	assert.ok( ! copied.includes( 'http' ), 'no link' );
+} );
+
+test( 'copied result ends with a link to the game page when the setting is on', async () => {
+	const { copied, game, api } = await copyResult( { page: 'link' } );
+	assert.strictEqual( game.daily.shareLink, true );
+	assert.strictEqual( api.pageUrl(), 'https://w3pie.test/index.php/w3pie-call-sign-wordle/' );
+	const lines = copied.split( '\n' );
+	assert.strictEqual( lines.length, 4, 'title, name and score, one grid row, link' );
 	assert.strictEqual( lines[ lines.length - 1 ], 'https://w3pie.test/index.php/w3pie-call-sign-wordle/' );
 	assert.strictEqual( lines[ 1 ], futureData.name + ' 1/6' );
 	assert.ok( ! copied.includes( game.answer ), 'no answer in the copied text' );
