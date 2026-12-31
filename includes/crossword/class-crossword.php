@@ -60,6 +60,8 @@ class Crossword {
 
 		add_action( 'admin_post_w3pie_crossword_generate', array( $this, 'handle_generate' ) );
 		add_action( 'admin_post_w3pie_crossword_schedule', array( $this, 'handle_schedule' ) );
+		add_action( 'add_meta_boxes_' . self::POST_TYPE, array( $this, 'register_clue_box' ) );
+		add_action( 'save_post_' . self::POST_TYPE, array( $this, 'save_clues' ) );
 		add_action( 'admin_notices', array( $this, 'draft_notice' ) );
 		add_action( 'w3pie_games_settings_after', array( $this, 'settings_tools' ) );
 		add_filter( 'manage_' . self::POST_TYPE . '_posts_columns', array( $this, 'columns' ) );
@@ -1145,6 +1147,71 @@ class Crossword {
 				esc_url( admin_url( Plugin::MENU_SLUG . '&page=' . Settings::PAGE_SLUG ) ),
 				esc_html__( 'See them', 'w3pie-games' )
 			);
+		}
+	}
+
+	/** Add clue editing to generated crossword posts. */
+	public function register_clue_box( $post ) {
+		$puzzle = $this->get_puzzle( $post->ID );
+		if ( ! empty( $puzzle['entries'] ) ) {
+			add_meta_box( 'w3pie-clues', __( 'Crossword clues', 'w3pie-games' ), array( $this, 'render_clue_box' ), self::POST_TYPE, 'normal', 'high' );
+		}
+	}
+
+	/** Show the answer for context while editing each clue. */
+	public function render_clue_box( $post ) {
+		$puzzle = $this->get_puzzle( $post->ID );
+		wp_nonce_field( 'w3pie_clues_' . $post->ID . '_' . $puzzle['key'], 'w3pie_clues_nonce', false );
+		?>
+		<p><?php esc_html_e( 'Edit clues for this puzzle only. Blank fields keep the saved wording. Generating a new grid replaces these edits.', 'w3pie-games' ); ?></p>
+		<?php foreach ( array( 'across' => __( 'Across', 'w3pie-games' ), 'down' => __( 'Down', 'w3pie-games' ) ) as $direction => $label ) : ?>
+			<h3><?php echo esc_html( $label ); ?></h3>
+			<?php foreach ( $puzzle['entries'] as $index => $entry ) : ?>
+				<?php
+				if ( $entry['direction'] !== $direction ) {
+					continue;
+				}
+				?>
+				<p>
+					<label for="w3pie-clue-<?php echo esc_attr( $index ); ?>">
+						<strong><?php echo esc_html( $entry['number'] . '. ' . $entry['display'] ); ?></strong>
+						<code><?php echo esc_html( $entry['questionId'] ); ?></code>
+					</label>
+					<textarea class="widefat" rows="2" id="w3pie-clue-<?php echo esc_attr( $index ); ?>" name="w3pie_clues[<?php echo esc_attr( $index ); ?>]"><?php echo esc_textarea( $entry['clue'] ); ?></textarea>
+				</p>
+			<?php endforeach; ?>
+		<?php endforeach; ?>
+		<?php
+	}
+
+	/** Bind the form to this grid so a stale editor cannot change a replacement grid. */
+	public function save_clues( $post_id ) {
+		if ( ( defined( 'DOING_AUTOSAVE' ) && DOING_AUTOSAVE )
+			|| ! isset( $_POST['w3pie_clues_nonce'], $_POST['w3pie_clues'] )
+			|| ! is_string( $_POST['w3pie_clues_nonce'] ) || ! is_array( $_POST['w3pie_clues'] )
+			|| ! current_user_can( 'edit_post', $post_id ) ) {
+			return;
+		}
+
+		$puzzle = $this->get_puzzle( $post_id );
+		if ( empty( $puzzle['entries'] ) || ! wp_verify_nonce( wp_unslash( $_POST['w3pie_clues_nonce'] ), 'w3pie_clues_' . $post_id . '_' . $puzzle['key'] ) ) {
+			return;
+		}
+
+		$changed = false;
+		foreach ( $puzzle['entries'] as $index => $entry ) {
+			$value = $_POST['w3pie_clues'][ $index ] ?? null;
+			if ( ! is_string( $value ) || wp_unslash( $value ) === $entry['clue'] ) {
+				continue;
+			}
+			$clue = sanitize_text_field( wp_unslash( $value ) );
+			if ( '' !== $clue ) {
+				$puzzle['entries'][ $index ]['clue'] = $clue;
+				$changed = true;
+			}
+		}
+		if ( $changed ) {
+			update_post_meta( $post_id, self::META_PUZZLE, wp_slash( wp_json_encode( $puzzle ) ) );
 		}
 	}
 

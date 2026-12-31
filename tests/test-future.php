@@ -30,6 +30,38 @@ function w3pie_post( $id ) {
 }
 
 return array(
+	'clue edits belong only to the authorized puzzle and grid' => function () {
+		$cw       = w3pie_future_setup( array(), '2026-12-17 09:00' );
+		$id       = $cw->ensure_week( $cw->at );
+		$expected = $cw->get_puzzle( $id );
+		$other    = $cw->ensure_week( Crossword::week_after( $cw->at, 1 ) );
+		$before   = $cw->get_puzzle( $other );
+		$post     = $_POST;
+		$can      = $GLOBALS['w3pie_test']['can'];
+		try {
+			$_POST = array(
+				'w3pie_clues_nonce' => 'w3pie_clues_' . $id . '_' . $expected['key'],
+				'w3pie_clues'       => array( 0 => '<b>Which frequency?</b>', 1 => ' ', 2 => array(), 999 => 'extra' ),
+			);
+			$GLOBALS['w3pie_test']['can'] = false;
+			$cw->save_clues( $id );
+			T::same( $expected, $cw->get_puzzle( $id ) );
+			$GLOBALS['w3pie_test']['can'] = true;
+			$cw->save_clues( $id );
+			$expected['entries'][0]['clue'] = 'Which frequency?';
+			T::same( $expected, $cw->get_puzzle( $id ) );
+			T::same( $before, $cw->get_puzzle( $other ) );
+
+			$cw->ensure_week( $cw->at, true );
+			$replacement = $cw->get_puzzle( $id );
+			$cw->save_clues( $id );
+			T::same( $replacement, $cw->get_puzzle( $id ) );
+		} finally {
+			$_POST = $post;
+			$GLOBALS['w3pie_test']['can'] = $can;
+		}
+	},
+
 	'weeks ahead setting is kept in range' => function () {
 		T::same( 1, Settings::sanitize_values( array() )['crossword_weeks_ahead'], 'next week by default' );
 		T::same( 0, Settings::sanitize_values( array( 'crossword_weeks_ahead' => '-3' ) )['crossword_weeks_ahead'] );

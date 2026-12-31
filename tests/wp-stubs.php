@@ -212,3 +212,5 @@ function wp_print_scripts( $handles = array() ) {
 function sanitize_text_field( $s ) { return trim( preg_replace( '/[\r\n\t ]+/', ' ', strip_tags( (string) $s ) ) ); }
 function esc_attr__( $s ) { return htmlspecialchars( (string) $s, ENT_QUOTES, 'UTF-8' ); }
 function esc_textarea( $s ) { return htmlspecialchars( (string) $s, ENT_QUOTES, 'UTF-8' ); }
+
+function wp_verify_nonce( $nonce, $action ) { return $nonce === $action; }
