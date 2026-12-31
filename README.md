@@ -266,10 +266,13 @@ Pat Lee 3/6
 ⬜🟨⬜⬜⬜
 🟩🟩⬜🟩⬜
 🟩🟩🟩🟩🟩
-https://w3pie.org/index.php/w3pie-call-sign-wordle/
 ```
 
-A lost day shows X/6. The link is the address of the page the game is on.
+A lost day shows X/6. To put the game's link on the last line, tick **Copied
+result** under Daily call sign game in Settings (off by default). The link is
+the address of the page the game is on, for example
+`https://w3pie.org/index.php/w3pie-call-sign-wordle/`. Purge the page cache
+after changing it.
 Practice results aren't copied.
 
 Tries and stats are saved in the player's own browser, like the crossword.

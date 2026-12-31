@@ -48,6 +48,7 @@ class Settings {
 			'callsign_guesses'        => 6,
 			'callsign_roster_page'    => 0,
 			'callsign_roster_sync'    => false,
+			'callsign_share_link'     => false,
 		);
 	}
 
@@ -137,6 +138,7 @@ class Settings {
 		$page                        = isset( $in['callsign_roster_page'] ) ? (int) $in['callsign_roster_page'] : $d['callsign_roster_page'];
 		$out['callsign_roster_page'] = max( 0, $page );
 		$out['callsign_roster_sync'] = isset( $in['callsign_roster_sync'] ) ? (bool) $in['callsign_roster_sync'] : $d['callsign_roster_sync'];
+		$out['callsign_share_link']  = isset( $in['callsign_share_link'] ) ? (bool) $in['callsign_share_link'] : $d['callsign_share_link'];
 
 		return $out;
 	}
@@ -163,6 +165,7 @@ class Settings {
 					// Unticked checkboxes are not sent.
 					$value['crossword_auto_publish'] = ! empty( $value['crossword_auto_publish'] );
 					$value['callsign_roster_sync']   = ! empty( $value['callsign_roster_sync'] );
+					$value['callsign_share_link']    = ! empty( $value['callsign_share_link'] );
 					if ( ! isset( $value['crossword_levels'] ) ) {
 						$value['crossword_levels'] = array();
 					}
@@ -327,6 +330,16 @@ class Settings {
 					<tr>
 						<th scope="row"><label for="w3pie-callsign-guesses"><?php esc_html_e( 'Tries per day', 'w3pie-games' ); ?></label></th>
 						<td><input id="w3pie-callsign-guesses" type="number" min="<?php echo esc_attr( self::MIN_GUESSES ); ?>" max="<?php echo esc_attr( self::MAX_GUESSES ); ?>" class="small-text" name="<?php echo esc_attr( $name ); ?>[callsign_guesses]" value="<?php echo esc_attr( $s['callsign_guesses'] ); ?>" /></td>
+					</tr>
+					<tr>
+						<th scope="row"><?php esc_html_e( 'Copied result', 'w3pie-games' ); ?></th>
+						<td>
+							<label>
+								<input type="checkbox" name="<?php echo esc_attr( $name ); ?>[callsign_share_link]" value="1" <?php checked( $s['callsign_share_link'] ); ?> />
+								<?php esc_html_e( 'Add the game\'s link to the end of "Copy my result"', 'w3pie-games' ); ?>
+							</label>
+							<p class="description"><?php esc_html_e( 'Handy when the result is pasted somewhere people can\'t click through to the site. After changing this, purge the site\'s page cache so players get it.', 'w3pie-games' ); ?></p>
+						</td>
 					</tr>
 					<tr>
 						<th scope="row"><label for="w3pie-callsign-roster"><?php esc_html_e( 'Roster page', 'w3pie-games' ); ?></label></th>

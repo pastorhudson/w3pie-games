@@ -892,7 +892,8 @@
 	};
 
 	Game.prototype.share = function () {
-		var text = shareText( this.data, this.guesses, this.won );
+		// The game's link goes on the end only when the "Copied result" setting is on.
+		var text = shareText( this.data, this.guesses, this.won, this.daily.shareLink ? pageUrl() : '' );
 		var self = this;
 		var done = function () {
 			self.status( 'Result copied. Paste it anywhere.' );
