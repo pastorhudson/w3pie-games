@@ -34,7 +34,6 @@ def convert(src: dict, level: str, hamstudy_pool: str) -> dict:
             "id": q["id"],
             "question": " ".join(q["question"].split()),
             "answer": " ".join(answers[correct].split()),
-            "choices": [" ".join(answer.split()) for answer in answers],
             "figure": q.get("figure"),
         })
     return {

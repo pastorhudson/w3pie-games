@@ -288,24 +288,3 @@ test( 'clear during a check stops it', async () => {
 	assert.ok( cw.allCells().every( ( c ) => ! c.box.classList.contains( 'is-x' ) && ! c.box.classList.contains( 'is-wrong' ) ) );
 	assert.strictEqual( el.querySelector( '.w3pie-crossword__status' ).textContent, '' );
 } );
-
-test( 'choices follow the active clue and the explanation link stays independent', () => {
-	const { el, cw } = page( null, 'current' );
-	const current = el.querySelector( '.w3pie-crossword__current' );
-	const [ first, next ] = cw.entries;
-	for ( const entry of [ first, next ] ) {
-		entry.li.click();
-		const rows = current.querySelectorAll( '.w3pie-crossword__choices > span' );
-		assert.strictEqual( rows.length, 4 );
-		const data = cw.data.entries[ entry.index ];
-		assert.ok( data.choices.includes( data.display ) );
-		assert.deepStrictEqual( Array.from( rows, ( row ) => row.textContent ),
-			Array.from( data.choices, ( text, i ) => 'ABCD'[ i ] + '. ' + text ) );
-		assert.strictEqual( current.querySelector( 'a' ).href, entry.li.querySelector( 'a' ).href );
-	}
-	assert.ok( ! first.li.classList.contains( 'is-active' ) );
-	const link = first.li.querySelector( 'a' );
-	link.addEventListener( 'click', ( event ) => event.preventDefault() );
-	link.click();
-	assert.ok( next.li.classList.contains( 'is-active' ) );
-} );

@@ -207,7 +207,6 @@ class Question_Bank {
 				'section' => self::section_of( $q['id'] ),
 				'clue'    => self::shorten_clue( $q['question'] ),
 				'display' => $q['answer'],
-				'choices' => $q['choices'] ?? array(),
 				'grid'    => $grid,
 			);
 		}
