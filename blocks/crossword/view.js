@@ -367,12 +367,20 @@
 				return;
 			}
 			entry.li = li;
-			var options = self.data.entries[ entry.index ].choices;
+			var data = self.data.entries[ entry.index ];
+			var options = data.choices;
 			if ( options && options.length ) {
 				var choices = document.createElement( 'span' );
 				choices.className = 'w3pie-crossword__choices';
 				options.forEach( function ( option, index ) {
 					var row = document.createElement( 'span' );
+					if ( option === data.display ) {
+						option = entry.enumeration.replace( /[0-9]+/g, function ( length ) {
+							return '□'.repeat( Number( length ) );
+						} ).replace( /,/g, ' ' );
+						row.className = 'w3pie-crossword__blanks';
+						row.setAttribute( 'aria-label', String.fromCharCode( 65 + index ) + '. Blank (' + entry.enumeration + ')' );
+					}
 					row.textContent = String.fromCharCode( 65 + index ) + '. ' + option;
 					choices.appendChild( row );
 				} );
