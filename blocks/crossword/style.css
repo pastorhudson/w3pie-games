@@ -51,10 +51,6 @@
 	overflow-wrap: anywhere;
 }
 
-.w3pie-crossword__blanks {
-	word-spacing: 0.35em;
-}
-
 .w3pie-crossword__clue:not(.is-active) .w3pie-crossword__choices {
 	display: none;
 }

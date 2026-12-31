@@ -292,21 +292,15 @@ test( 'clear during a check stops it', async () => {
 test( 'choices follow the active clue and the explanation link stays independent', () => {
 	const { el, cw } = page( null, 'current' );
 	const current = el.querySelector( '.w3pie-crossword__current' );
-	const first = cw.entries.find( ( e ) => e.enumeration.includes( ',' ) );
-	const next = cw.entries.find( ( e ) => e !== first );
+	const [ first, next ] = cw.entries;
 	for ( const entry of [ first, next ] ) {
 		entry.li.click();
 		const rows = current.querySelectorAll( '.w3pie-crossword__choices > span' );
 		assert.strictEqual( rows.length, 4 );
 		const data = cw.data.entries[ entry.index ];
 		assert.ok( data.choices.includes( data.display ) );
-		const blanks = data.display.replace( /[a-z0-9]/gi, '□' ).replace( /[^□ -]/g, '' );
-		const clueRows = entry.li.querySelectorAll( '.w3pie-crossword__choices > span' );
-		data.choices.forEach( ( text, i ) => {
-			const expected = 'ABCD'[ i ] + '. ' + ( text === data.display ? blanks : text );
-			assert.strictEqual( rows[ i ].textContent, expected );
-			assert.strictEqual( clueRows[ i ].textContent, expected );
-		} );
+		assert.deepStrictEqual( Array.from( rows, ( row ) => row.textContent ),
+			Array.from( data.choices, ( text, i ) => 'ABCD'[ i ] + '. ' + text ) );
 		assert.strictEqual( current.querySelector( 'a' ).href, entry.li.querySelector( 'a' ).href );
 	}
 	assert.ok( ! first.li.classList.contains( 'is-active' ) );
