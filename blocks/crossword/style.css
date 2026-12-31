@@ -43,6 +43,29 @@
 	line-height: 1.35;
 }
 
+.w3pie-crossword__choices {
+	display: grid;
+	gap: 0.2em;
+	margin-top: 0.4em;
+	font-size: 0.95em;
+	overflow-wrap: anywhere;
+}
+
+.w3pie-crossword__clue:not(.is-active) .w3pie-crossword__choices {
+	display: none;
+}
+
+@media screen {
+	.w3pie-crossword__current {
+		max-height: 35vh;
+		overflow-y: auto;
+	}
+}
+
+@media print {
+	.w3pie-crossword__choices { display: none; }
+}
+
 .w3pie-crossword__current.is-visible {
 	display: block;
 }

@@ -80,6 +80,7 @@ final class Puzzle_Builder {
 				'length'      => strlen( $e['answer'] ),
 				'answer'      => $e['answer'],
 				'display'     => $item['display'],
+				'choices'     => $item['choices'],
 				'enumeration' => Question_Bank::enumeration( $item['display'] ),
 				'clue'        => $item['clue'],
 				'questionId'  => $item['id'],

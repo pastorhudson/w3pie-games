@@ -327,10 +327,18 @@
 				e.li.classList.toggle( 'is-active', e === entry );
 			}
 		} );
-		if ( entry ) {
+		if ( entry && entry !== this.currentEntry ) {
+			this.currentEntry = entry;
 			this.currentEl.textContent = entry.number + ' ' + ( entry.direction === 'across' ? 'Across' : 'Down' ) + ': ' + entry.clue + ' (' + entry.enumeration + ')';
 			this.currentEl.classList.add( 'is-visible' );
 			if ( entry.li ) {
+				var body = entry.li.querySelector( '.w3pie-crossword__clue-body' );
+				this.currentEl.appendChild( body.querySelector( 'a' ).cloneNode( true ) );
+				var choices = body.querySelector( '.w3pie-crossword__choices' );
+				if ( choices ) {
+					this.currentEl.appendChild( choices.cloneNode( true ) );
+				}
+				this.currentEl.scrollTop = 0;
 				var list = entry.li.closest( '.w3pie-crossword__clue-list' );
 				// Scroll the clue list itself, not the page, when it has its own scroll bar.
 				if ( list && list.scrollHeight > list.clientHeight + 4 ) {
@@ -359,6 +367,17 @@
 				return;
 			}
 			entry.li = li;
+			var options = self.data.entries[ entry.index ].choices;
+			if ( options && options.length ) {
+				var choices = document.createElement( 'span' );
+				choices.className = 'w3pie-crossword__choices';
+				options.forEach( function ( option, index ) {
+					var row = document.createElement( 'span' );
+					row.textContent = String.fromCharCode( 65 + index ) + '. ' + option;
+					choices.appendChild( row );
+				} );
+				li.querySelector( '.w3pie-crossword__clue-body' ).appendChild( choices );
+			}
 			li.addEventListener( 'click', function ( ev ) {
 				if ( ev.target.closest( 'a' ) ) {
 					return; // Let the explanation link open.

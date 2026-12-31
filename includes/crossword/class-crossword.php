@@ -601,7 +601,20 @@ class Crossword {
 	 */
 	public function client_data( array $puzzle, $post_id, ?\DateTimeImmutable $now = null ) {
 		$template = $this->settings->get( 'hamstudy_url_template' );
+		// Older puzzles saved only the answer. Question IDs can repeat across editions.
+		$questions = null;
 		foreach ( $puzzle['entries'] as &$e ) {
+			if ( ! isset( $e['choices'] ) ) {
+				if ( null === $questions ) {
+					$pool = $this->bank->pool( $puzzle['level'] );
+					$questions = $pool['hamstudyPool'] === $puzzle['pool']['hamstudyPool']
+						? array_column( $pool['questions'], null, 'id' ) : array();
+				}
+				$q = $questions[ $e['questionId'] ] ?? null;
+				if ( $q && $q['answer'] === $e['display'] ) {
+					$e['choices'] = $q['choices'] ?? array();
+				}
+			}
 			$e['url'] = Question_Bank::explanation_url( $puzzle['pool']['hamstudyPool'], $e['questionId'], $template );
 		}
 		unset( $e );
