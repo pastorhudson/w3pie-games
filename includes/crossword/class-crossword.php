@@ -60,6 +60,8 @@ class Crossword {
 
 		add_action( 'admin_post_w3pie_crossword_generate', array( $this, 'handle_generate' ) );
 		add_action( 'admin_post_w3pie_crossword_schedule', array( $this, 'handle_schedule' ) );
+		add_filter( 'use_block_editor_for_post', array( $this, 'use_block_editor' ), 20, 2 );
+		add_action( 'edit_form_after_title', array( $this, 'render_clue_editor' ) );
 		add_action( 'add_meta_boxes_' . self::POST_TYPE, array( $this, 'register_clue_box' ) );
 		add_action( 'save_post_' . self::POST_TYPE, array( $this, 'save_clues' ) );
 		add_action( 'admin_notices', array( $this, 'draft_notice' ) );
@@ -1150,8 +1152,32 @@ class Crossword {
 		}
 	}
 
-	/** Add clue editing to generated crossword posts. */
+	/** Only replace the editor when the content is the generated embed. */
+	private function is_generated_embed( $post ) {
+		return self::POST_TYPE === $post->post_type
+			&& '<!-- wp:w3pie/crossword /-->' === trim( $post->post_content )
+			&& ! empty( $this->get_puzzle( $post->ID )['entries'] );
+	}
+
+	public function use_block_editor( $enabled, $post ) {
+		return $this->is_generated_embed( $post ) ? false : $enabled;
+	}
+
+	/** Keep the embed intact and the clues independent of per-user panel settings. */
+	public function render_clue_editor( $post ) {
+		if ( ! $this->is_generated_embed( $post ) ) {
+			return;
+		}
+		remove_post_type_support( self::POST_TYPE, 'editor' );
+		echo '<h2>' . esc_html__( 'Crossword clues', 'w3pie-games' ) . '</h2>';
+		$this->render_clue_box( $post );
+	}
+
+	/** Keep the clue panel alongside customized post content. */
 	public function register_clue_box( $post ) {
+		if ( $this->is_generated_embed( $post ) ) {
+			return;
+		}
 		$puzzle = $this->get_puzzle( $post->ID );
 		if ( ! empty( $puzzle['entries'] ) ) {
 			add_meta_box( 'w3pie-clues', __( 'Crossword clues', 'w3pie-games' ), array( $this, 'render_clue_box' ), self::POST_TYPE, 'normal', 'high' );

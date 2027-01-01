@@ -121,7 +121,7 @@ you make more ahead). Press **Make it now** on any of those weeks.
 
 Puzzles are saved as posts under **W3PIE Games > Crosswords**, each dated the
 Monday its week starts. While auto-publish is off, each new puzzle is a draft:
-open it under **W3PIE Games → Crosswords**. In **Crossword clues**, find the
+open it under **W3PIE Games → Crosswords**. Under the title, in **Crossword clues**, find the
 Across or Down number and use the displayed answer to clarify the wording.
 Choose **Save draft**, then **Preview** to check the grid and clues. Edits apply
 only to this puzzle and its PDF. Blank fields keep the saved clue. Generating

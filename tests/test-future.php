@@ -30,6 +30,15 @@ function w3pie_post( $id ) {
 }
 
 return array(
+	'only generated crossword embeds switch to the dedicated clue form' => function () {
+		$cw   = w3pie_future_setup( array(), '2026-12-17 09:00' );
+		$post = get_post( $cw->ensure_week( $cw->at ) );
+		$post->post_content = '<!-- wp:w3pie/crossword /-->';
+		T::same( false, $cw->use_block_editor( true, $post ) );
+		$post->post_content .= '<p>Custom introduction</p>';
+		T::same( true, $cw->use_block_editor( true, $post ) );
+		T::same( false, $cw->use_block_editor( false, $post ) );
+	},
 	'clue edits belong only to the authorized puzzle and grid' => function () {
 		$cw       = w3pie_future_setup( array(), '2026-12-17 09:00' );
 		$id       = $cw->ensure_week( $cw->at );
